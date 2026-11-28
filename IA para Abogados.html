@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA para Abogados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: docente, sobrio y cálido, de iusfilósofo
+   IDEA un códice jurídico: cada módulo es un libro con su sello y su expediente de práctica
+   PICTURE una red neuronal en oro sobre azul de toga cuyo nodo final sostiene una balanza; las señales viajan de los hechos a la decisión
+   COLOUR azul toga #13234a dominante, oro #b08a2e apoyo, bermellón #b3361f para error y alerta; blanco papel
+   TYPE Cinzel para títulos de marca, Cormorant Garamond para etimologías y citas, Inter para el texto
+   LAYOUT banda azul de portada a todo el ancho con título a la izquierda y red a la derecha; en teléfono, título, imagen y botones apilados */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1328);
+--paper:light-dark(#f5f2ea,#121c38);
+--ink:light-dark(#14203d,#ebe6d8);
+--soft:light-dark(#4b556b,#b5b9c6);
+--line:light-dark(#dcd6c6,#2a355a);
+--navy:#13234a;--navy2:#1c3166;
+--gold:light-dark(#9a7520,#d8b65e);
+--goldbg:light-dark(#f3ead3,#2b2a22);
+--red:light-dark(#b3361f,#ff8a73);
+--green:light-dark(#2d7a4b,#7fd39f);
+--card:light-dark(#ffffff,#101a33);
+--hi:light-dark(#fff7df,#2a2616)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+h1{font-family:Cinzel,serif;font-weight:600;font-size:clamp(30px,4.6vw,50px)}
+h2{font-family:Cinzel,serif;font-weight:600;font-size:clamp(23px,2.8vw,32px)}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em}
+a{color:var(--gold)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#f4efe2;border-bottom:1px solid #2c4383}
+.top .wrap{display:flex;align-items:center;gap:14px;padding:8px max(3vw,12px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;padding:4px 0}
+.brand b{font-family:Cinzel,serif;font-size:19px;letter-spacing:.02em}
+.brand span{text-align:left}
+.brand small{display:block;font-size:12px;opacity:.8}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav button{flex:none;background:none;border:0;color:#e9e2cf;padding:10px 12px;border-radius:8px;min-height:44px;font-size:15px}
+.nav button:hover,.nav button[aria-current=true]{background:#24396f;color:#fff}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;color:#e9e2cf;flex:none}
+.meter i{display:block;width:84px;height:8px;border-radius:9px;background:#2c4383;overflow:hidden}
+.meter i span{display:block;height:100%;background:#d8b65e;width:0}
+.hero{background:var(--navy);color:#f4efe2}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;color:#d9d3c2;max-width:60ch}
+.hero .credit{font-family:"Cormorant Garamond",serif;font-size:21px;color:#e6c97a;font-weight:600;margin-bottom:18px}
+.hero .fig{min-height:380px}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:46px;font-weight:600;background:var(--gold);color:#fff}
+.hero .btn{background:#d8b65e;color:#13234a}
+.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+.hero .btn.ghost{color:#f4efe2;background:transparent}
+.btn:hover{filter:brightness(1.07)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:18px;border-top:1px solid #2f467f;padding-top:16px}
+.stats b{display:block;font-family:Cinzel,serif;font-size:28px;color:#e6c97a}
+.stats span{font-size:14px;color:#cfc8b5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.mcard{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:190px;transition:transform .15s}
+.mcard:hover{transform:translateY(-2px);border-color:var(--gold)}
+.mcard .num{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.seal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#e6c97a;font-family:Cinzel,serif;font-weight:700;font-size:17px;border:2px solid #d8b65e}
+.mcard h3{margin:2px 0 0;font-size:18px}
+.mcard p{margin:0;color:var(--soft);font-size:15px}
+.mcard .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--paper);color:var(--soft);white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.tag.go{background:var(--goldbg);color:var(--gold)}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.steps3 div{border-top:3px solid var(--gold);padding-top:12px}
+.paper{background:var(--paper)}
+.mhead{background:var(--navy);color:#f4efe2}
+.mhead .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.mhead .kick{display:flex;align-items:center;gap:12px;color:#e6c97a;font-size:15px;margin-bottom:10px}
+.mhead .q{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;line-height:1.35;color:#efe3bd;margin:0}
+.mhead ul{margin:0;padding-left:20px;color:#d9d3c2;font-size:15px}
+.mhead h3{color:#e6c97a;font-size:15px;font-weight:600}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;border-left:2px solid var(--line);padding-left:4px}
+.toc button{text-align:left;background:none;border:0;color:var(--soft);padding:8px 10px;border-radius:6px;font-size:14.5px;min-height:40px}
+.toc button:hover{background:var(--paper);color:var(--ink)}
+.toc .lb{font-weight:700;color:var(--gold)}
+article section{margin-bottom:34px}
+article h2{font-size:clamp(21px,2.4vw,27px);color:var(--ink);padding-top:6px}
+article p,article li{max-width:72ch}
+article ul,article ol{padding-left:22px}
+article li{margin-bottom:.45em}
+.etim,.nota{border-radius:12px;padding:16px 18px;margin:16px 0;max-width:76ch}
+.etim{background:var(--goldbg);font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.45}
+.etim b{font-family:Inter,sans-serif;font-size:14px;color:var(--gold);display:block;margin-bottom:4px}
+.nota{background:var(--paper);border:1px solid var(--line);font-size:15.5px}
+.def li{margin-bottom:.8em}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--paper);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.panel{background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:clamp(16px,2.4vw,26px);margin:10px 0 34px}
+.panel>h2{display:flex;align-items:center;gap:10px}
+.panel .sub{color:var(--soft);font-size:15px;margin-top:-4px}
+.caso{background:var(--navy);color:#ece6d6;border-radius:16px;padding:clamp(18px,2.6vw,28px);margin:0 0 34px}
+.caso h2{color:#e6c97a}
+.caso .pregunta{background:#1d3062;border-radius:10px;padding:12px 14px;margin-top:6px}
+.caso .pregunta b{color:#e6c97a}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:10px 0}
+.ctrl label{font-size:14.5px;font-weight:600}
+.ctrl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold);white-space:nowrap}
+.ctrl input[type=range]{grid-column:1/-1;width:100%}
+input[type=range]{accent-color:#b08a2e;height:28px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.big{font-family:Cinzel,serif;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:12px 0}
+.kpis div{background:var(--paper);border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--soft)}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px}
+.chip:hover{border-color:var(--gold)}
+.chip.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.feedback{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15.5px}
+.feedback.ok{background:color-mix(in srgb,var(--green) 14%,transparent);border-left:4px solid var(--green)}
+.feedback.bad{background:color-mix(in srgb,var(--red) 12%,transparent);border-left:4px solid var(--red)}
+.q{margin-bottom:22px}
+.qt{font-weight:600;margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;background:var(--card)}
+.opt:hover{border-color:var(--gold)}
+.opt input{margin-top:5px;accent-color:#13234a}
+.opt.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.exp{font-size:14.5px;color:var(--soft);margin:4px 0 0 4px}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.tl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.tl .ev{scroll-snap-align:start;flex:0 0 240px;background:var(--paper);border-radius:12px;padding:14px;border-top:4px solid var(--gold)}
+.tl .ev.law{border-top-color:#3c5aa6}
+.tl .ev.win{border-top-color:var(--red)}
+.tl .ev b{font-family:Cinzel,serif;font-size:22px;display:block}
+.tl .ev p{font-size:14.5px;margin:4px 0 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig.chart{min-height:300px;background:var(--paper);border-radius:12px}
+svg text{font-family:Inter,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.bars .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:8px;align-items:center;margin:5px 0;font-size:14.5px}
+.bars .bar i{display:block;height:20px;border-radius:5px;background:var(--gold);transition:width .25s}
+.bars .bar i.warn{background:var(--red)}
+.bars .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm{border-collapse:collapse;font-size:14.5px;margin:10px 0}
+.cm td,.cm th{border:1px solid var(--line);padding:8px 10px;text-align:center}
+.cm th{background:var(--paper);font-weight:600}
+textarea,input[type=text],input[type=search]{width:100%;font:16px/1.45 Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
+.out{white-space:pre-wrap;background:var(--paper);border-radius:12px;padding:14px;font-size:15px;border:1px dashed var(--gold)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:6px 0}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:#13234a}
+.glos dl{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.glos dt{font-weight:700;margin-top:14px;color:var(--gold)}
+.glos dd{margin:2px 0 0;max-width:80ch}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.refs li{margin-bottom:12px;max-width:95ch;overflow-wrap:anywhere}
+.cert{border:3px double var(--gold);border-radius:6px;padding:clamp(20px,4vw,48px);text-align:center;background:var(--card);max-width:820px;margin:20px auto;position:relative}
+.cert h2{font-size:clamp(24px,3.4vw,36px);color:var(--gold)}
+.cert .name{font-family:"Cormorant Garamond",serif;font-size:clamp(30px,5vw,46px);font-weight:600;font-style:italic;margin:10px 0}
+.cert small{color:var(--soft)}
+footer{background:var(--navy);color:#cfc8b5;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer b{color:#e6c97a;font-family:Cinzel,serif;font-weight:600}
+.small{font-size:13.5px;color:var(--soft)}
+.order .chip{display:block;width:100%;text-align:left;margin:6px 0}
+.order .chip.done{opacity:.55;border-color:var(--green)}
+.stepper .stage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.stepper .stage div{background:var(--paper);border-radius:10px;padding:10px 6px;text-align:center;font-size:13.5px;border:2px solid transparent}
+.stepper .stage div.on{border-color:var(--gold);background:var(--hi);font-weight:600}
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.uc{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:64px;font-size:15px}
+.uc:hover{border-color:var(--gold)}
+.uc.sel{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}
+.pyr div{text-align:center;color:#fff;font-weight:600;padding:10px 6px;border-radius:6px;font-size:14.5px;opacity:.45;transition:opacity .2s,transform .2s}
+.pyr div.on{opacity:1;transform:scale(1.03)}
+.dates .r{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dates .r b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;flex-direction:row;flex-wrap:wrap;border-left:0;border-bottom:1px solid var(--line);padding:0 0 8px}.toc button{min-height:40px}}
+@media (max-width:760px){.hero .wrap,.mhead .wrap,.two{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:300px;order:0}.meter{display:none}}
+@media (max-width:760px){.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.hero h1{order:1}.hero .credit{order:2}.hero .fig{order:3;min-height:250px;margin:0 0 16px}.hero .lead{order:4}.hero .btns{order:5}.hero .stats{order:6}}
+@media (max-width:600px){body{font-size:16px}.nav{width:100%;margin-left:0}.brand small{display:none}.stepper .stage{grid-template-columns:repeat(3,minmax(0,1fr))}.bars .bar{grid-template-columns:6em minmax(0,1fr) 3.6em}.dates .r{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top,footer,.no-print{display:none!important}body{background:#fff;color:#000}.cert{border-color:#9a7520}}
+</style>
+</head>
+<body>
+<header class="top no-print">
+<div class="wrap">
+<button class="brand" id="goHome" aria-label="Ir al inicio">
+<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#13234a" stroke="#d8b65e" stroke-width="2"/><path d="M20 9v20M12 14h16M12 14l-4 8h8zM28 14l-4 8h8zM15 30h10" stroke="#d8b65e" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="2" fill="#d8b65e"/></svg>
+<span><b>Ius·IA</b><small>Inteligencia artificial para abogados</small></span>
+</button>
+<nav class="nav" aria-label="Secciones">
+<button data-go="inicio">Inicio</button>
+<button data-go="modulos">Módulos</button>
+<button data-go="glosario">Glosario</button>
+<button data-go="examen">Examen final</button>
+<button data-go="referencias">Referencias</button>
+</nav>
+<div class="meter" title="Módulos aprobados"><i><span id="meterBar"></span></i><span id="meterTxt">0 de 10</span></div>
+</div>
+</header>
+<main id="app"></main>
+<footer class="band no-print">
+<div class="wrap">
+<div><b>Ius·IA</b> · Curso diseñado por el Docente Edier Adolfo Giraldo Jiménez · «El Abogado de los Abogados» · @iusfilosofoediergiraldo</div>
+<div>Información normativa y jurisprudencial con corte al 27 de noviembre de 2026. Material educativo; no constituye asesoría jurídica.</div>
+</div>
+</footer>
+<script>
+const MODS = [
+{
+id:1, titulo:"¿Qué es la inteligencia artificial?", breve:"Etimología, definiciones normativas y distinciones básicas", lab:"¿Es IA o no lo es?", min:45,
+pregunta:"¿Puede definirse con precisión jurídica algo que ni los propios ingenieros definen de manera unívoca?",
+objetivos:["Comprender el origen etimológico y conceptual de la expresión «inteligencia artificial».","Distinguir las definiciones técnicas de las normativas: Unión Europea, OCDE y Corte Constitucional.","Diferenciar la IA simbólica de la IA basada en datos, y la IA estrecha de la IA general."],
+secciones:[
+{h:"Todos hablan de IA; pero ¿qué es realmente?", c:`<p>Todos hablan de inteligencia artificial: los noticieros, los jueces, los estudiantes y hasta el vecino que le pide a su teléfono la ruta más corta. Pero ¿qué es realmente? La pregunta no es ociosa para el abogado, pues el derecho necesita conceptos para calificar hechos, y sin concepto no hay calificación jurídica posible.</p><p>Veamos, entonces, de dónde viene la expresión, qué dicen las normas y qué distinciones no podemos perder de vista.</p>
+<div class="etim"><b>Etimología.</b> <em>Inteligencia</em> proviene del latín <em>intelligentia</em>, derivado de <em>intellegere</em>, compuesto de <em>inter</em> (entre) y <em>legere</em> (escoger, leer). Inteligente es, en su raíz, quien sabe escoger entre varias opciones. <em>Artificial</em> viene de <em>artificialis</em>, y este de <em>artificium</em>: <em>ars</em> (arte, técnica) y <em>facere</em> (hacer). La IA es, etimológicamente, una capacidad de escoger entre opciones que no nace de la naturaleza, sino del arte humano.</div>`},
+{h:"Un concepto equívoco e incluso vago", c:`<p>La expresión fue acuñada por John McCarthy en 1955, en la propuesta del taller de Dartmouth que se celebró en el verano de 1956 con Marvin Minsky, Nathaniel Rochester y Claude Shannon. La propuesta partía de una conjetura audaz: que cualquier rasgo del aprendizaje o de la inteligencia podría describirse con tanta precisión que una máquina lograra simularlo.</p><p>Setenta años después, el término no es una categoría unívoca, sino más bien equívoca e incluso vaga, pues designa a la vez una disciplina científica, un conjunto de técnicas y una familia de productos comerciales. Ahora bien, al derecho le importa menos la definición filosófica que la operativa. Tres definiciones conviene conocer, a saber:</p>
+<ul class="def">
+<li><b>Reglamento (UE) 2024/1689, art. 3.1.</b> Un sistema basado en una máquina, diseñado para funcionar con distintos niveles de autonomía, que puede adaptarse después de su despliegue y que, a partir de la información de entrada que recibe, infiere cómo generar resultados de salida (predicciones, contenidos, recomendaciones o decisiones) capaces de influir en entornos físicos o virtuales.</li>
+<li><b>OCDE.</b> La definición de «sistema de IA» de la Recomendación del Consejo sobre IA, actualizada en 2023, es la fuente de la que bebió la definición europea; ambas son casi idénticas.</li>
+<li><b>Corte Constitucional, Sentencia C-212 de 2026.</b> Sin fijar una definición general, tarea que reservó al Congreso, la Corte identificó un núcleo funcional: sistemas basados en máquinas o programas que, a partir de datos, generan predicciones, contenidos, recomendaciones o decisiones con algún grado de autonomía o adaptabilidad. Precisó que esas notas son criterios funcionales de reconocimiento y no requisitos acumulativos.</li></ul>
+<p>Nótese que las tres coinciden en lo esencial: datos que entran, una inferencia que se produce y resultados que influyen en el mundo. De ahí que la diferencia entre un programa corriente y un sistema de IA no sea de esencia, sino de grado: el grado de autonomía y de capacidad para inferir lo que nadie le escribió explícitamente.</p>
+<div class="nota"><b>Frontera útil.</b> El considerando 12 del Reglamento europeo excluye los sistemas basados en reglas definidas únicamente por personas físicas para ejecutar operaciones de manera automática. Una hoja de cálculo que liquida intereses con una fórmula fija no es IA; un modelo que aprende a detectar fraudes a partir de miles de casos, sí lo es.</div>`},
+{h:"Dos maneras de enseñar a una máquina: el legislador y el juez", c:`<p>Mientras que la IA simbólica, o basada en reglas, funciona como un legislador que escribe de antemano los supuestos de hecho y sus consecuencias («si el título valor no tiene firma, entonces no presta mérito ejecutivo»), la IA basada en datos, o aprendizaje automático, funciona como un juez que induce la regla a partir de miles de precedentes.</p><p>La primera es transparente, pero rígida; la segunda es flexible, pero a menudo opaca. Los sistemas expertos de los años setenta y ochenta pertenecen a la primera familia; los asistentes conversacionales actuales, como ChatGPT, Claude o Gemini, pertenecen a la segunda.</p>`},
+{h:"IA estrecha e IA general", c:`<p>Toda la IA que hoy se usa en tribunales, notarías y despachos es, en sentido técnico, IA estrecha o débil: resuelve tareas determinadas, como traducir, clasificar, redactar o reconocer rostros. La IA general, capaz de desempeñarse como un ser humano en cualquier tarea intelectual, sigue siendo objeto de debate científico, y no hay consenso sobre si se ha alcanzado ni sobre cuándo podría alcanzarse.</p><p>En consecuencia, el abogado debe desconfiar de dos discursos extremos: el apocalíptico, que ve en cada chatbot una conciencia, y el ingenuo, que ve en él un oráculo infalible.</p>`},
+{h:"El juego de la imitación", c:`<p>En 1950, Alan Turing publicó «Computing Machinery and Intelligence» y propuso sustituir la pregunta «¿pueden pensar las máquinas?» por otra más operativa: ¿puede una máquina conversar de tal modo que un interrogador no logre distinguirla de un ser humano? Es el llamado test de Turing.</p><p>Para el jurista, la lección es de método. Cuando un concepto es vago, se reemplaza por un criterio verificable. Es lo mismo que hacemos al convertir la «buena fe» o el «dolo» en indicios que pueden probarse en un proceso.</p>`}
+],
+caso:{t:"La Sentencia C-212 de 2026 y el agravante por uso de IA", c:`<p>La Ley 2502 de 2025 adicionó al artículo 296 del Código Penal (falsedad personal) una circunstancia de agravación cuando la conducta se comete con inteligencia artificial; en ese evento, la multa se aumenta hasta en una tercera parte. Se demandó la expresión «inteligencia artificial» por vaga, con el argumento de que vulneraba el principio de legalidad estricta.</p><p>La Corte la declaró exequible. Sostuvo que se trata de un tipo penal abierto, no en blanco, pues la ley no remite a otra norma, y que la indeterminación del término es solo relativa, superable mediante una interpretación razonable. Advirtió, además, que el agravante no opera de modo automático: debe acreditarse que la herramienta es IA, que fue funcional a la falsedad y que condujo a la suplantación de una persona.</p><p class="pregunta"><b>Para pensar:</b> si usted defendiera a la víctima, ¿con qué medios probaría que un audio falso fue generado con IA? Piense en el dictamen pericial informático, los metadatos del archivo y el análisis forense de la voz.</p>`},
+quiz:[
+{q:"Etimológicamente, «inteligencia» (de intellegere) remite a la capacidad de:",o:["Escoger o leer entre varias opciones","Memorizar grandes cantidades de datos","Calcular con rapidez","Obedecer reglas sin error"],a:0,e:"Intellegere se compone de inter (entre) y legere (escoger, leer)."},
+{q:"¿Quién acuñó la expresión «inteligencia artificial» en la propuesta de 1955 para el taller de Dartmouth?",o:["Alan Turing","John McCarthy","Lotfi Zadeh","Geoffrey Hinton"],a:1,e:"John McCarthy redactó la propuesta junto con Minsky, Rochester y Shannon; el taller se realizó en 1956."},
+{q:"Según la Sentencia C-212 de 2026, las notas que identifican a la IA son:",o:["Una definición legal obligatoria para todos los jueces","Requisitos acumulativos que deben concurrir todos","Criterios funcionales de reconocimiento, no requisitos acumulativos","Una remisión expresa al Reglamento europeo"],a:2,e:"La Corte no definió la IA (tarea del Congreso); identificó un núcleo funcional que opera como criterio de reconocimiento."},
+{q:"Una hoja de cálculo que liquida intereses moratorios con una fórmula fija escrita por una persona:",o:["Es IA generativa","Es IA de alto riesgo","No es IA en el sentido del Reglamento europeo, porque ejecuta reglas definidas solo por personas","Es IA general"],a:2,e:"El considerando 12 del Reglamento (UE) 2024/1689 excluye los sistemas basados en reglas definidas únicamente por personas físicas."},
+{q:"La diferencia entre IA simbólica y aprendizaje automático puede expresarse así:",o:["La simbólica aprende de datos; el aprendizaje automático usa reglas escritas","La simbólica aplica reglas escritas de antemano; el aprendizaje automático induce patrones a partir de ejemplos","Ambas son idénticas","La simbólica solo sirve para imágenes"],a:1,e:"Es la diferencia entre el legislador que escribe la regla y el juez que la induce de los precedentes."}
+]},
+{
+id:2, titulo:"Breve historia: de Turing a los modelos de lenguaje", breve:"Setenta años de primaveras, inviernos y respuestas jurídicas", lab:"Línea del tiempo y juego de orden", min:35,
+pregunta:"¿Por qué la IA, que nació como disciplina en 1956, solo irrumpió en la vida cotidiana después de 2022?",
+objetivos:["Identificar los hitos científicos y jurídicos de la historia de la IA.","Comprender qué fueron los «inviernos» de la IA y por qué ocurrieron.","Explicar las tres causas que hicieron posible el auge actual."],
+secciones:[
+{h:"Una historia de primaveras e inviernos", c:`<p>La historia de la IA no es una línea recta, sino una sucesión de primaveras de entusiasmo y de inviernos de desencanto. En los años sesenta se prometieron traductores automáticos perfectos en pocos años; la promesa no se cumplió y, en la década siguiente, llegaron los recortes de financiación. Lo mismo ocurrió a finales de los ochenta con los sistemas expertos, que resultaron costosos de mantener y frágiles ante lo imprevisto.</p><p>La lección para el jurista es de prudencia: ni toda promesa tecnológica se cumple, ni todo fracaso es definitivo.</p>`},
+{h:"Las dos tradiciones: símbolos y neuronas", c:`<p>Desde el comienzo convivieron dos escuelas. Por un lado, la simbólica, que intentaba reproducir el razonamiento mediante reglas lógicas. Por otro, la conexionista, inspirada en el cerebro: en 1943, Warren McCulloch y Walter Pitts propusieron un modelo matemático de la neurona, y en 1958 Frank Rosenblatt presentó el perceptrón, una máquina capaz de aprender a clasificar.</p><p>En 1969, Marvin Minsky y Seymour Papert demostraron las limitaciones del perceptrón simple, lo que enfrió durante años la investigación en redes. El conexionismo revivió en 1986, cuando David Rumelhart, Geoffrey Hinton y Ronald Williams difundieron el algoritmo de retropropagación, que permite entrenar redes de varias capas.</p>`},
+{h:"¿Por qué ahora? La tríada del auge", c:`<p>El auge actual puede sintetizarse en tres causas, a saber: primero, los <b>datos</b>, pues la digitalización de la vida dejó a disposición billones de palabras, imágenes y registros; segundo, el <b>cómputo</b>, gracias a las tarjetas gráficas (GPU), diseñadas para videojuegos y que resultaron ideales para el cálculo masivo en paralelo; tercero, los <b>algoritmos</b>, en especial el aprendizaje profundo, que en 2012 dio un salto con la red AlexNet en reconocimiento de imágenes, y la arquitectura Transformer, publicada en 2017.</p><p>Ninguna de las tres causas basta por sí sola. Es su concurrencia, como en la responsabilidad civil cuando varias causas confluyen en un mismo daño, la que explica el resultado.</p>`},
+{h:"2022: la IA sale del laboratorio", c:`<p>El 30 de noviembre de 2022, OpenAI abrió al público ChatGPT. Por primera vez, una persona sin formación técnica podía conversar en lenguaje natural con un modelo de lenguaje de gran tamaño. A partir de entonces, la IA dejó de ser un asunto de laboratorio y se convirtió en un asunto de oficina, de aula y de despacho judicial.</p><p>En 2024, la Academia Sueca reconoció la profundidad de este cambio: el Nobel de Física fue para John Hopfield y Geoffrey Hinton por sus aportes fundacionales a las redes neuronales artificiales, y el de Química, para David Baker, Demis Hassabis y John Jumper, por el diseño y la predicción de estructuras de proteínas.</p>`},
+{h:"La respuesta del derecho", c:`<p>El derecho llegó, como suele ocurrir, después de los hechos. Primero vinieron los principios no vinculantes: la OCDE en 2019 y la UNESCO en 2021. Luego, las normas vinculantes: el Reglamento (UE) 2024/1689, primera ley horizontal de IA en el mundo, y el Convenio Marco del Consejo de Europa sobre IA, derechos humanos, democracia y Estado de derecho, abierto a la firma el 5 de septiembre de 2024.</p><p>En Colombia, la ruta ha sido de política pública y de jurisprudencia: los documentos CONPES 3975 de 2019 y 4144 de 2025, la Sentencia T-323 de 2024 sobre el uso de ChatGPT por un juez, el Acuerdo PCSJA24-12243 del Consejo Superior de la Judicatura y la Ley 2502 de 2025, primera norma penal colombiana que menciona expresamente la IA.</p>`}
+],
+caso:{t:"El precio de prometer demasiado", c:`<p>Los inviernos de la IA nacieron de expectativas desmedidas. Algo semejante ocurre hoy con los ofrecimientos de «jueces robot» o de herramientas que «garantizan» el resultado de un pleito. El abogado que repite esas promesas ante su cliente puede comprometer su deber de información y de lealtad profesional.</p><p class="pregunta"><b>Para pensar:</b> ¿qué le respondería a un cliente que le pide usar «la IA que predice cómo fallará el juez»? Piense en la diferencia entre una estimación estadística y una certeza jurídica.</p>`},
+quiz:[
+{q:"Los llamados «inviernos de la IA» se explican principalmente por:",o:["La prohibición legal de investigar en IA","Expectativas desmedidas que no se cumplieron y la consecuente caída de la financiación","La falta de electricidad en los laboratorios","La invención de internet"],a:1,e:"Las promesas incumplidas (traducción automática, sistemas expertos) llevaron a recortes de financiación."},
+{q:"¿Quién presentó el perceptrón en 1958?",o:["Frank Rosenblatt","Alan Turing","John Hopfield","Lotfi Zadeh"],a:0,e:"Frank Rosenblatt presentó el perceptrón, una de las primeras máquinas capaces de aprender a clasificar."},
+{q:"La arquitectura Transformer, base de los modelos de lenguaje actuales, se publicó en:",o:["1986","1997","2012","2017"],a:3,e:"El artículo «Attention Is All You Need» (Vaswani et al.) es de 2017."},
+{q:"La tríada que explica el auge actual de la IA es:",o:["Leyes, jueces y abogados","Datos, cómputo y algoritmos","Robots, satélites y fibra óptica","Lógica, retórica y gramática"],a:1,e:"La concurrencia de abundantes datos, gran capacidad de cómputo (GPU) y mejores algoritmos."},
+{q:"El Nobel de Física de 2024 se otorgó a:",o:["Demis Hassabis y John Jumper","John Hopfield y Geoffrey Hinton","John McCarthy y Marvin Minsky","Yann LeCun y Yoshua Bengio"],a:1,e:"Hopfield y Hinton, por los aportes fundacionales a las redes neuronales artificiales; Hassabis y Jumper recibieron el de Química, junto con David Baker."}
+]},
+{
+id:3, titulo:"Las matemáticas de la IA, sin miedo", breve:"Vectores, funciones, probabilidad y error, con ejemplos del foro", lab:"Ajuste la recta: aprender es reducir el error", min:50,
+pregunta:"¿Necesita un abogado saber cálculo para comprender cómo aprende una máquina?",
+objetivos:["Entender que la máquina convierte todo en números (vectores).","Relacionar la función matemática con la estructura de la norma jurídica.","Comprender que aprender consiste en reducir un error mediante pequeños ajustes."],
+secciones:[
+{h:"Cuatro ideas bastan", c:`<p>No se necesita ser matemático para comprender la IA. Basta con entender cuatro ideas, a saber: los datos se convierten en números; una función transforma entradas en salidas; la probabilidad mide grados de confianza; y aprender consiste en reducir el error. Veamos cada una con ejemplos que el abogado conoce de memoria.</p>`},
+{h:"Primera idea: todo se vuelve números", c:`<p>Una máquina no lee expedientes; lee números. Un proceso ejecutivo puede describirse como una lista ordenada de rasgos: cuantía en millones, días de mora, cuotas impagas y si existe garantía real (1) o no (0). Así, el caso se convierte en <span class="mono">[45, 180, 6, 1]</span>. Esa lista ordenada se llama <b>vector</b>.</p><p>Es la misma lógica de las coordenadas del GPS: dos números bastan para ubicar el Palacio de Justicia en un mapa. Del mismo modo, las palabras también se convierten en vectores, como veremos en el módulo 6.</p>`},
+{h:"Segunda idea: la función, o la norma de la máquina", c:`<p>Hans Kelsen enseñó que la norma jurídica enlaza un supuesto de hecho con una consecuencia: si es A, debe ser B. La función matemática tiene una estructura análoga: recibe una entrada <span class="mono">x</span> y produce una salida <span class="mono">y</span>. Mientras que la norma imputa un deber ser, la función calcula un resultado.</p><p>Un modelo de IA no es otra cosa que una función con muchos <b>parámetros</b>, es decir, perillas ajustables. La más sencilla es una recta: <span class="mono">duración = m × audiencias + b</span>, con solo dos perillas, <span class="mono">m</span> y <span class="mono">b</span>. Los grandes modelos de lenguaje tienen miles de millones de perillas; GPT-3, por ejemplo, tenía 175.000 millones.</p>`},
+{h:"Tercera idea: la probabilidad, o los grados de confianza", c:`<p>La IA no sabe; estima. Cuando un filtro indica que un correo es fraudulento con probabilidad de 0,92, expresa un grado de confianza, no una certeza. El abogado conoce bien esta lógica gradual: el artículo 381 de la Ley 906 de 2004 exige, para condenar, el conocimiento más allá de toda duda; es decir, un umbral muy alto de convicción.</p><p>De ahí una advertencia práctica: un porcentaje alto no convierte una predicción en prueba. La probabilidad describe la frecuencia de aciertos del modelo en casos parecidos, no la verdad del caso concreto.</p>`},
+{h:"Cuarta idea: aprender es reducir el error", c:`<p>¿Cómo encuentra la máquina los valores correctos de sus perillas? Primero mide cuánto se equivoca con una <b>función de pérdida</b>; la más común es el error cuadrático medio, que promedia el cuadrado de la distancia entre lo predicho y lo real. Después ajusta las perillas en la dirección que reduce ese error.</p><p>Ese procedimiento se llama <b>descenso del gradiente</b>, y su mejor imagen es la de un caminante que baja una montaña en medio de la niebla: no ve el valle, pero siente con el pie hacia dónde desciende el terreno y da un paso en esa dirección. La longitud del paso se llama <b>tasa de aprendizaje</b>: si es muy corta, el descenso tarda una eternidad; si es muy larga, el caminante salta de una ladera a otra sin llegar al fondo.</p>`}
+],
+caso:{t:"¿Puede un algoritmo predecir la duración de un proceso?", c:`<p>Con datos históricos de un despacho podría ajustarse una recta que relacione el número de audiencias con la duración del proceso. Sin embargo, tres cautelas son indispensables: primero, la correlación no es causalidad, pues más audiencias pueden ser efecto, y no causa, de la complejidad del caso; segundo, los datos históricos reproducen la congestión del pasado; tercero, el promedio no dice nada del caso concreto.</p><p class="pregunta"><b>Para pensar:</b> si una entidad pública usara ese modelo para priorizar expedientes, ¿qué principios de la función administrativa del artículo 209 de la Constitución estarían en juego?</p>`},
+quiz:[
+{q:"Describir un proceso como [45, 180, 6, 1] es un ejemplo de:",o:["Un vector: una lista ordenada de rasgos numéricos","Una sentencia","Una alucinación","Un token"],a:0,e:"La máquina convierte los casos en vectores para poder operar con ellos."},
+{q:"La analogía entre función matemática y norma jurídica consiste en que ambas:",o:["Son siempre justas","Enlazan una entrada (supuesto) con una salida (consecuencia)","Son escritas por el Congreso","No admiten excepciones"],a:1,e:"Kelsen: si es A, debe ser B; la función: entrada x produce salida y."},
+{q:"Si un modelo dice que un documento es fraudulento con probabilidad 0,92, debe entenderse que:",o:["El documento es fraudulento con certeza","El modelo expresa un grado de confianza basado en casos parecidos, no una prueba","El juez debe condenar","El modelo no puede equivocarse"],a:1,e:"La probabilidad describe la confianza del modelo; no sustituye la valoración probatoria."},
+{q:"La función de pérdida sirve para:",o:["Borrar los datos de entrenamiento","Medir cuánto se equivoca el modelo","Aumentar el número de parámetros","Cifrar la información"],a:1,e:"Mide el error; el entrenamiento busca minimizarlo."},
+{q:"En el descenso del gradiente, una tasa de aprendizaje demasiado grande puede provocar que:",o:["El modelo salte de un lado a otro sin llegar al mínimo del error","El modelo aprenda instantáneamente sin error","Se borren los parámetros","El modelo se vuelva simbólico"],a:0,e:"Pasos muy largos hacen que el caminante salte de ladera en ladera sin alcanzar el valle."}
+]},
+{
+id:4, titulo:"Aprendizaje automático: cómo aprenden las máquinas", breve:"Supervisado, no supervisado y por refuerzo; sobreajuste y errores", lab:"El umbral de decisión: falsos positivos y negativos", min:45,
+pregunta:"¿Cómo aprende una máquina algo que nadie le enseñó regla por regla?",
+objetivos:["Distinguir los tres tipos de aprendizaje automático.","Comprender el sobreajuste y la importancia de evaluar con datos nuevos.","Reconocer que fijar un umbral de decisión es una elección valorativa, no solo técnica."],
+secciones:[
+{h:"Tres maneras de aprender", c:`<p>El aprendizaje automático puede sintetizarse en tres modalidades, a saber:</p><ul><li><b>Supervisado:</b> la máquina recibe ejemplos con su respuesta correcta, como miles de demandas etiquetadas «admitida» o «inadmitida», y aprende a predecir la etiqueta de casos nuevos. Es como estudiar con exámenes resueltos.</li><li><b>No supervisado:</b> la máquina recibe datos sin etiquetas y descubre agrupaciones por sí misma, como cuando organiza diez mil contratos según su semejanza sin que nadie le diga qué tipos existen.</li><li><b>Por refuerzo:</b> la máquina actúa, recibe recompensas o castigos y ajusta su estrategia. Así aprendió AlphaGo a jugar Go; así aprende también el litigante que corrige su estrategia a partir de las sentencias que pierde.</li></ul>`},
+{h:"Entrenar, validar y probar", c:`<p>Un buen profesor no evalúa con las mismas preguntas que resolvió en clase. Del mismo modo, los datos se dividen en tres partes: un conjunto de <b>entrenamiento</b>, con el que el modelo aprende; uno de <b>validación</b>, con el que se ajustan sus opciones; y uno de <b>prueba</b>, reservado para el examen final con casos que el modelo nunca vio.</p>`},
+{h:"Sobreajuste: el estudiante que memoriza", c:`<p>Mientras que el estudiante que comprende el Código puede resolver casos nuevos, el que memoriza las respuestas de los parciales anteriores fracasa ante la primera pregunta distinta. Eso es el <b>sobreajuste</b>: el modelo se aprende de memoria los datos de entrenamiento, incluidos sus ruidos y casualidades, y pierde capacidad de generalizar. El defecto contrario, el <b>subajuste</b>, es el del estudiante que no estudió: ni siquiera acierta en lo conocido.</p>`},
+{h:"Los dos errores y el umbral", c:`<p>Todo clasificador comete dos tipos de error. El <b>falso positivo</b> señala como fraude lo que no lo es; el <b>falso negativo</b> deja pasar un fraude real. Con ellos se calculan dos medidas: la <b>precisión</b>, que indica cuántas alertas fueron acertadas, y la <b>exhaustividad</b>, que indica cuántos casos reales fueron detectados.</p><p>Ahora bien, ambos errores no pueden reducirse a la vez: si se baja el umbral, el sistema detecta más fraudes, pero acusa a más inocentes; si se sube, ocurre lo contrario. William Blackstone escribió en 1769 que es preferible que escapen diez culpables a que sufra un inocente. Nótese que esa máxima es, en términos de IA, una decisión sobre el umbral. En consecuencia, fijarlo no es una cuestión técnica neutra, sino una elección valorativa que debe justificarse jurídicamente.</p>`},
+{h:"Basura entra, basura sale", c:`<p>Un modelo no es mejor que los datos con los que aprende. Si los datos están incompletos, desactualizados o reflejan discriminaciones del pasado, el modelo las aprenderá y las repetirá con apariencia de objetividad. La calidad de los datos es, por tanto, la primera garantía de la calidad de la decisión.</p>`}
+],
+caso:{t:"Alertas de fraude y debido proceso", c:`<p>Imagine que una entidad usa un sistema que marca reclamaciones como «posible fraude» para someterlas a revisión. Cada falso positivo significa un ciudadano honesto que espera más y debe probar su buena fe, aunque el artículo 83 de la Constitución la presume. Cada falso negativo significa recursos públicos perdidos.</p><p class="pregunta"><b>Para pensar:</b> ¿qué umbral elegiría usted, y cómo lo motivaría frente a la presunción de buena fe? Use el laboratorio para ver las consecuencias de cada opción.</p>`},
+quiz:[
+{q:"Entrenar un modelo con miles de demandas etiquetadas «admitida» o «inadmitida» es un ejemplo de aprendizaje:",o:["No supervisado","Supervisado","Por refuerzo","Simbólico"],a:1,e:"Hay ejemplos con su respuesta correcta (etiquetas)."},
+{q:"El sobreajuste se parece al estudiante que:",o:["Comprende los principios y resuelve casos nuevos","Memoriza las respuestas de exámenes anteriores y falla ante preguntas nuevas","No estudió nada","Pregunta mucho en clase"],a:1,e:"El modelo sobreajustado memoriza el entrenamiento y no generaliza."},
+{q:"Un falso positivo, en un sistema de detección de fraude, es:",o:["Un fraude real detectado","Un caso honesto señalado como fraude","Un fraude real no detectado","Un caso honesto no señalado"],a:1,e:"El sistema alerta donde no hay fraude."},
+{q:"Si se baja el umbral de alerta de un clasificador, por regla general:",o:["Aumentan las detecciones y también los falsos positivos","Desaparecen todos los errores","Disminuyen las detecciones","No cambia nada"],a:0,e:"Más casos superan el umbral: se detecta más, pero se acusa a más inocentes."},
+{q:"¿Por qué fijar el umbral es una decisión valorativa?",o:["Porque lo decide el azar","Porque implica escoger qué error es más tolerable, lo que afecta derechos","Porque la ley fija siempre el umbral en 50 %","Porque los ingenieros no saben matemáticas"],a:1,e:"Elegir entre falsos positivos y falsos negativos es ponderar intereses y derechos."}
+]},
+{
+id:5, titulo:"Redes neuronales y aprendizaje profundo", breve:"La neurona artificial, las capas y la caja negra", lab:"Una neurona que pondera pruebas", min:45,
+pregunta:"¿Qué tiene en común una neurona artificial con un juez que valora las pruebas de un proceso?",
+objetivos:["Comprender el funcionamiento de una neurona artificial: entradas, pesos, sesgo y activación.","Entender qué significa que una red sea «profunda» y cómo aprende.","Identificar el problema de la caja negra y su relación con el deber de motivación."],
+secciones:[
+{h:"La neurona artificial", c:`<p>Una neurona artificial hace tres cosas: recibe entradas, multiplica cada una por un <b>peso</b> que expresa su importancia y suma los resultados junto con un valor de ajuste llamado <b>sesgo</b>. Después, una <b>función de activación</b> decide qué tan fuerte es la respuesta.</p><p>La analogía con la valoración probatoria es inmediata. No todas las pruebas pesan igual: un dictamen pericial sólido pesa más que un testimonio de oídas. El juez suma, en su fuero interno, la fuerza de cada elemento, y si la convicción supera el estándar exigido, decide. La neurona hace algo parecido, solo que con números y sin conciencia de lo que hace.</p>`},
+{h:"De una neurona a una red profunda", c:`<p>Una sola neurona resuelve poco. Su fuerza aparece cuando se organizan en <b>capas</b>: una de entrada, varias ocultas y una de salida. Se habla de aprendizaje <b>profundo</b> cuando hay muchas capas ocultas. Cada capa aprende rasgos más abstractos que la anterior: en una imagen, la primera detecta bordes, la siguiente formas y la última rostros; en un texto, se pasa de letras a palabras y de palabras a sentidos.</p>`},
+{h:"¿Cómo aprende la red? La retropropagación", c:`<p>La red compara su respuesta con la respuesta correcta y calcula el error. Luego reparte la responsabilidad de ese error hacia atrás, capa por capa, y ajusta cada peso en proporción a su contribución al yerro. Es, si se quiere, como una segunda instancia que no solo revoca, sino que señala a cada fundamento de la decisión su cuota de error. Este proceso se repite millones de veces hasta que el error es pequeño.</p>`},
+{h:"La caja negra y el deber de motivación", c:`<p>Una red profunda puede tener millones de pesos, y ninguno de ellos significa algo legible por sí solo. De ahí el problema de la <b>caja negra</b>: el sistema acierta, pero no sabe explicar por qué. La disciplina que intenta abrir esa caja se llama IA explicable.</p><p>Para el derecho, esto no es un detalle técnico. Las decisiones judiciales y administrativas deben motivarse, y la motivación es una garantía del debido proceso del artículo 29 de la Constitución. Una salida que nadie puede explicar no puede, por sí sola, servir de fundamento a una decisión que afecte derechos.</p>`}
+],
+caso:{t:"¿Puede un juez apoyarse en una red neuronal?", c:`<p>En la Sentencia T-323 de 2024, la Corte Constitucional revisó el caso de un juez que usó ChatGPT para «extender» los argumentos de un fallo de tutela. Concluyó que no se vulneró el debido proceso, porque la decisión ya estaba tomada antes de consultar la herramienta; sin embargo, advirtió que no se cumplieron a cabalidad los principios de transparencia y responsabilidad, y fijó doce criterios orientadores, entre ellos la <b>no sustitución de la racionalidad humana</b>, la <b>seriedad y verificación</b> y el <b>control humano</b>.</p><p class="pregunta"><b>Para pensar:</b> si la red neuronal acierta en el 95 % de los casos, ¿basta ese porcentaje para motivar una decisión? ¿Qué le diría al ciudadano que está en el 5 % restante?</p>`},
+quiz:[
+{q:"En una neurona artificial, los pesos expresan:",o:["La importancia relativa de cada entrada","El tamaño del computador","El número de capas","La velocidad de internet"],a:0,e:"Cada entrada se multiplica por su peso; a mayor peso, mayor influencia."},
+{q:"Se habla de aprendizaje «profundo» cuando:",o:["El modelo es muy costoso","La red tiene muchas capas ocultas","El modelo trata temas filosóficos","Se entrena de noche"],a:1,e:"La profundidad se refiere al número de capas."},
+{q:"La retropropagación consiste en:",o:["Borrar la red y empezar de nuevo","Repartir el error hacia atrás y ajustar cada peso según su contribución","Copiar la respuesta de otra red","Traducir el texto al inglés"],a:1,e:"Es el algoritmo difundido en 1986 por Rumelhart, Hinton y Williams."},
+{q:"El problema de la «caja negra» se relaciona jurídicamente con:",o:["El deber de motivación y el debido proceso","El impuesto de timbre","La prescripción adquisitiva","La competencia territorial"],a:0,e:"Una decisión que afecta derechos debe poder explicarse (art. 29 C. P.)."},
+{q:"En la Sentencia T-323 de 2024, la Corte Constitucional:",o:["Anuló el fallo por usar ChatGPT","Prohibió todo uso de IA en la Rama Judicial","Concluyó que no se vulneró el debido proceso, pero fijó criterios como la no sustitución de la racionalidad humana","Ordenó reemplazar a los jueces por algoritmos"],a:2,e:"La decisión ya estaba tomada; aun así, la Corte fijó doce principios y criterios orientadores."}
+]},
+{
+id:6, titulo:"IA generativa y grandes modelos de lenguaje", breve:"Tokens, vectores, atención, temperatura y alucinaciones", lab:"La máquina que predice la siguiente palabra", min:55,
+pregunta:"Si un modelo de lenguaje no consulta una base de sentencias, ¿de dónde salen sus respuestas, y por qué a veces inventa?",
+objetivos:["Comprender qué es un gran modelo de lenguaje (LLM) y cómo genera texto.","Entender los conceptos de token, vector semántico, atención, contexto y temperatura.","Explicar por qué los modelos alucinan y cómo prevenir sus consecuencias jurídicas."],
+secciones:[
+{h:"Un autocompletado con esteroides", c:`<p>Un gran modelo de lenguaje es una red neuronal entrenada con enormes cantidades de texto para una tarea en apariencia modesta: predecir el siguiente fragmento de texto. De esa tarea, repetida a una escala inmensa, emergen capacidades sorprendentes: resumir, traducir, redactar, argumentar e incluso programar.</p><p>Nótese, sin embargo, lo esencial: el modelo no busca la respuesta verdadera, sino la continuación más plausible. Esa es la clave de sus virtudes y de sus peligros.</p>`},
+{h:"Tokens y ventana de contexto", c:`<p>El modelo no lee palabras completas, sino <b>tokens</b>: fragmentos que pueden ser una palabra, una sílaba o un signo. «Inconstitucionalidad» puede dividirse en varios tokens. La <b>ventana de contexto</b> es la cantidad de tokens que el modelo tiene a la vista en una conversación; lo que queda por fuera de ella, sencillamente, no existe para el modelo.</p>`},
+{h:"Las palabras como coordenadas", c:`<p>Cada token se convierte en un vector de cientos o miles de números, llamado <b>vector semántico</b> o <i>embedding</i>. En ese espacio, las palabras de sentido parecido quedan cerca: «juez» cerca de «magistrado», «tutela» cerca de «amparo». El modelo no conoce el significado como lo conoce un jurista, pero sí la geometría de los usos: qué palabras suelen aparecer en contextos semejantes.</p>`},
+{h:"La atención: leer el contexto", c:`<p>La arquitectura Transformer, de 2017, introdujo el mecanismo de <b>atención</b>, que le permite al modelo ponderar qué otras palabras del texto importan para interpretar cada una. Cuando leemos «el juez rechazó la demanda porque esta no cumplía los requisitos», sabemos que «esta» se refiere a la demanda y no al juez. La atención hace algo análogo: calcula, para cada token, cuánta importancia tienen todos los demás.</p>`},
+{h:"Cómo se entrena: tres etapas", c:`<p>El entrenamiento de un asistente conversacional suele tener tres etapas, a saber: primero, el <b>preentrenamiento</b>, en el que el modelo aprende a predecir texto a partir de grandes corpus; segundo, el <b>ajuste por instrucciones</b>, en el que aprende a seguir órdenes con ejemplos de preguntas y respuestas; tercero, el <b>ajuste con retroalimentación humana</b>, en el que personas califican sus respuestas para que el modelo prefiera las útiles, honestas y seguras.</p>`},
+{h:"Alucinaciones: verosímil no es verdadero", c:`<p>Se llama <b>alucinación</b> a la respuesta falsa presentada con apariencia de verdad. Ocurre porque el modelo optimiza la verosimilitud del texto, no su correspondencia con la realidad. Si se le pide una sentencia sobre un tema y no la «recuerda», puede fabricar una con número, fecha y magistrado ponente, perfectamente creíble y perfectamente inexistente.</p><p>Los casos ya son conocidos. En <i>Mata v. Avianca</i>, un juez federal de Nueva York sancionó en junio de 2023 a dos abogados con una multa de 5.000 dólares por citar precedentes inventados por ChatGPT. En Colombia, mediante el Auto AC739-2026 del 13 de febrero de 2026, la Sala de Casación Civil, Agraria y Rural de la Corte Suprema de Justicia impuso a un abogado una multa de 15 salarios mínimos por temeridad procesal, tras comprobar que citó normas tergiversadas y sentencias inexistentes generadas con IA.</p><div class="nota"><b>Remedios.</b> La generación aumentada por recuperación (RAG) obliga al modelo a consultar documentos fiables antes de responder, como quien revisa el expediente antes de opinar. Pero ningún remedio técnico sustituye el deber humano de verificar cada cita en la fuente oficial.</div>`},
+{h:"La temperatura", c:`<p>Al generar, el modelo asigna una probabilidad a cada posible siguiente token. La <b>temperatura</b> regula cuánto se arriesga: con temperatura baja, escoge casi siempre la opción más probable y el texto es predecible; con temperatura alta, se anima a elegir opciones improbables y el texto es más creativo, pero también más propenso al error. Para un memorial, conviene la prudencia; para una lluvia de ideas, algo de audacia.</p>`}
+],
+caso:{t:"El abogado responde por lo que firma", c:`<p>En el Auto AC739-2026, el apoderado reconoció que las imprecisiones provenían de un programa de IA usado «para agilizar» su trabajo. La Corte advirtió que la herramienta puede asistir, pero que el profesional es quien debe validar la información y aplicar su juicio. Además, tras un primer requerimiento, el escrito corregido volvió a incluir citas apócrifas, lo que agravó la situación.</p><p class="pregunta"><b>Para pensar:</b> en el laboratorio, observe cómo a temperatura alta aparece la palabra «inexequible» después de «El juez declaró». Suena jurídica, pero un juez ordinario no declara inexequibilidades: esa competencia corresponde a la Corte Constitucional (art. 241 C. P.). Así nace una alucinación: lo verosímil que no es correcto.</p>`},
+quiz:[
+{q:"La tarea básica con la que se preentrena un modelo de lenguaje es:",o:["Consultar bases de datos oficiales","Predecir el siguiente fragmento de texto (token)","Traducir leyes al latín","Verificar la verdad de cada frase"],a:1,e:"Predice la continuación más plausible; de ahí emergen otras capacidades."},
+{q:"La «ventana de contexto» es:",o:["La pantalla del computador","La cantidad de texto (tokens) que el modelo tiene a la vista en una conversación","El número de usuarios conectados","La lista de fuentes verificadas"],a:1,e:"Lo que queda fuera de la ventana no existe para el modelo."},
+{q:"Una alucinación ocurre principalmente porque el modelo:",o:["Está enfermo","Optimiza la verosimilitud del texto, no su verdad","Tiene mala ortografía","Fue programado para mentir"],a:1,e:"Genera lo plausible; si no tiene el dato, puede fabricarlo con apariencia creíble."},
+{q:"En el Auto AC739-2026, la Corte Suprema de Justicia:",o:["Felicitó al abogado por usar IA","Prohibió el uso de IA a todos los abogados","Multó a un abogado por temeridad al citar normas tergiversadas y sentencias inexistentes generadas con IA","Declaró inexequible la Ley 2502"],a:2,e:"Impuso una multa de 15 salarios mínimos; la IA asiste, pero el profesional debe verificar."},
+{q:"Subir la temperatura de un modelo produce, por regla general:",o:["Respuestas más predecibles","Respuestas más variadas y creativas, pero más propensas al error","Respuestas siempre verdaderas","Respuestas más cortas"],a:1,e:"La temperatura alta da más peso a opciones improbables."}
+]},
+{
+id:7, titulo:"Más allá del sí o del no: lógica difusa y derecho", breve:"Conjuntos difusos, grados de verdad y conceptos jurídicos indeterminados", lab:"¿Cuándo deja de ser razonable un plazo?", min:45,
+pregunta:"¿Cómo puede una máquina razonar con conceptos tan vagos como «plazo razonable», «buena fe» o «falta grave»?",
+objetivos:["Distinguir la lógica clásica bivalente de la lógica difusa.","Comprender la noción de grado de pertenencia y de función de pertenencia.","Relacionar la lógica difusa con los conceptos jurídicos indeterminados y la ponderación."],
+secciones:[
+{h:"La lógica de los dos valores", c:`<p>Durante más de veinte siglos, la filosofía y las ciencias en Occidente emplearon la lógica clásica, bivalente y aristotélica, en la que toda proposición es verdadera o falsa, sin término medio. Es el principio del tercero excluido. El derecho procesal la usa a diario: la demanda se admite o se inadmite; el término se cumplió o no se cumplió.</p>`},
+{h:"Zadeh y los conjuntos difusos", c:`<p>En 1965, el ingeniero Lotfi Zadeh publicó «Fuzzy Sets» y propuso una lógica polivalente, traducida al español como lógica difusa o borrosa, en la que la pertenencia a un conjunto admite <b>grados</b> entre 0 y 1. Una persona de 1,75 m no es simplemente «alta» o «no alta»: pertenece al conjunto de las personas altas en un grado, digamos, de 0,6.</p><p>La premisa de fondo es que la diferencia entre muchos conceptos no es de esencia, sino de grado. La curva que asigna a cada valor su grado de pertenencia se llama <b>función de pertenencia</b>.</p>`},
+{h:"Conceptos jurídicos indeterminados", c:`<p>Mientras que los términos procesales son nítidos (por ejemplo, los quince días siguientes a la recepción para resolver una petición, según el artículo 14 del CPACA, sustituido por la Ley 1755 de 2015), los estándares abiertos son difusos: plazo razonable, buena fe, urgencia, proporcionalidad, falta grave.</p><p>El plazo razonable del artículo 8.1 de la Convención Americana es un buen ejemplo. La Corte Interamericana lo valora caso por caso con cuatro elementos, a saber: la complejidad del asunto, la actividad procesal del interesado, la conducta de las autoridades judiciales y la afectación generada en la situación jurídica de la persona. Ningún elemento opera como un interruptor; todos se aprecian en grados.</p>`},
+{h:"Reglas difusas y máquinas que las usan", c:`<p>Un sistema de inferencia difusa trabaja con reglas del tipo «si la complejidad es alta y la duración es media, entonces la razonabilidad es moderada». Las reglas se combinan y producen una salida graduada. Esta técnica controla lavadoras, cámaras y, desde 1987, el frenado de los trenes del metro de Sendai, en Japón. Más tarde se combinó con las redes neuronales en los llamados sistemas neurodifusos.</p>`},
+{h:"Ponderación: el derecho ya piensa en grados", c:`<p>La fórmula del peso de Robert Alexy emplea una escala triádica (leve, medio, grave) para medir la intensidad de la afectación de un principio y la importancia de la satisfacción del otro. Es, en el fondo, una forma de pensamiento gradual. De ahí que la lógica difusa no sea ajena al razonamiento jurídico, sino un modo de formalizar algo que los jueces hacen cuando ponderan.</p><p>Ahora bien, difusidad en lógica no es sinónimo de incorrección ni de falta de rigor: la lógica difusa conserva su carácter de sistema lógico y busca, como toda lógica, la coherencia y la corrección del pensamiento.</p>`}
+],
+caso:{t:"El plazo razonable en clave difusa", c:`<p>Un proceso que dura seis años puede ser razonable si el asunto es muy complejo y la parte interesada dilató el trámite, y claramente irrazonable si era un asunto sencillo y la demora se debió a la inactividad del despacho. La lógica clásica obligaría a fijar un corte arbitrario, por ejemplo cinco años; la difusa permite expresar que un plazo es «razonable en grado 0,3 y excesivo en grado 0,7».</p><p class="pregunta"><b>Para pensar:</b> en el laboratorio, mueva la complejidad y observe cómo se desplazan las curvas. ¿Qué otros elementos de la Corte Interamericana podrían convertirse en variables de entrada?</p>`},
+quiz:[
+{q:"En la lógica clásica bivalente, una proposición:",o:["Puede ser verdadera en grado 0,4","Es verdadera o falsa, sin término medio","Nunca es verdadera","Depende de la temperatura"],a:1,e:"Es el principio del tercero excluido."},
+{q:"¿Quién publicó «Fuzzy Sets» en 1965?",o:["Alan Turing","Lotfi Zadeh","Robert Alexy","John McCarthy"],a:1,e:"Lotfi Zadeh fundó la teoría de los conjuntos difusos."},
+{q:"En lógica difusa, la pertenencia a un conjunto se expresa:",o:["Solo con 0 o 1","Con grados entre 0 y 1","Con letras del alfabeto","Con colores"],a:1,e:"La función de pertenencia asigna a cada valor un grado entre 0 y 1."},
+{q:"¿Cuál de estos es un concepto jurídico típicamente difuso?",o:["El término de ejecutoria","El plazo razonable","La mayoría de edad a los 18 años","El número de un radicado"],a:1,e:"Se valora por grados con varios elementos, según la Corte Interamericana."},
+{q:"Uno de los cuatro elementos de la Corte IDH para valorar el plazo razonable es:",o:["El color del expediente","La complejidad del asunto","La edad del juez","El número de abogados de la ciudad"],a:1,e:"Complejidad, actividad del interesado, conducta de las autoridades y afectación generada."}
+]},
+{
+id:8, titulo:"Ética, sesgos y derechos fundamentales", breve:"Discriminación algorítmica, transparencia, privacidad y responsabilidad", lab:"Detector de discriminación por variable sustituta", min:50,
+pregunta:"¿Puede un algoritmo discriminar aunque nadie le haya enseñado a discriminar?",
+objetivos:["Identificar los riesgos de sesgo, opacidad y afectación de la privacidad.","Comprender la discriminación por variables sustitutas.","Conocer la transparencia algorítmica en la jurisprudencia colombiana y los principios internacionales."],
+secciones:[
+{h:"Cuatro preguntas éticas", c:`<p>Los riesgos de la IA para los derechos pueden sintetizarse en cuatro preguntas, a saber: ¿trata a todos por igual? (sesgo); ¿podemos saber cómo decide? (opacidad); ¿qué hace con nuestros datos? (privacidad); y ¿quién responde cuando se equivoca? (responsabilidad). Veamos cada una.</p>`},
+{h:"Sesgo: la discriminación sin intención", c:`<p>Un algoritmo aprende de datos históricos, y la historia no es neutral. Si durante años se negaron créditos a ciertos barrios, el modelo aprenderá que vivir allí «predice» el incumplimiento. Aunque se elimine la variable prohibida, como la raza o el sexo, el modelo puede reconstruirla a través de una <b>variable sustituta</b>: el barrio, el código postal, el colegio o incluso el nombre.</p><p>El caso más estudiado es COMPAS, un sistema de evaluación de riesgo de reincidencia usado en Estados Unidos. En 2016, una investigación de ProPublica encontró que los acusados afroamericanos que no reincidieron tenían casi el doble de probabilidad que los blancos de haber sido clasificados como de alto riesgo. Ese mismo año, en <i>State v. Loomis</i>, la Corte Suprema de Wisconsin admitió el uso del sistema en la dosificación de la pena, pero con advertencias sobre sus limitaciones. Para nosotros, el parámetro es el artículo 13 de la Constitución: igualdad y prohibición de discriminación.</p>`},
+{h:"Opacidad y transparencia algorítmica", c:`<p>En la Sentencia T-067 de 2025, la Corte Constitucional amparó el derecho de acceso a la información pública de un ciudadano al que se le negó el código fuente de CoronApp, la aplicación oficial de la pandemia. La Corte afirmó que la transparencia algorítmica, en sus facetas activa y pasiva, es un elemento esencial de ese derecho.</p><p>En cumplimiento de esa sentencia, la Procuraduría General de la Nación y la Defensoría del Pueblo expidieron la Directiva Conjunta 007 del 30 de septiembre de 2025, con estándares mínimos de transparencia algorítmica para los sistemas que usa el Estado: divulgación, análisis de impacto, canales de objeción y explicación significativa, entre otros.</p>`},
+{h:"Privacidad y datos personales", c:`<p>La Ley Estatutaria 1581 de 2012 rige el tratamiento de datos personales, y la Superintendencia de Industria y Comercio precisó su aplicación a la IA en la Circular Externa 002 del 21 de agosto de 2024. Según la Circular, el tratamiento en sistemas de IA debe superar cuatro criterios: idoneidad, necesidad, razonabilidad y proporcionalidad en sentido estricto; además, exige incorporar la privacidad desde el diseño.</p><p>Para el abogado, esto tiene una consecuencia directa: pegar el expediente de un cliente en una herramienta pública puede comprometer tanto sus datos personales como el secreto profesional.</p>`},
+{h:"Responsabilidad y principios", c:`<p>¿Quién responde por el daño causado por una decisión automatizada: quien desarrolló el sistema, quien lo implementó o quien lo usó? No hay una respuesta única, pero sí un consenso creciente en torno a la supervisión humana y la rendición de cuentas. La Recomendación de la UNESCO sobre la ética de la IA, adoptada el 23 de noviembre de 2021, enuncia diez principios, entre ellos la proporcionalidad e inocuidad, la equidad y no discriminación, la transparencia y explicabilidad, la supervisión y decisión humanas, y la responsabilidad y rendición de cuentas.</p>`}
+],
+caso:{t:"El crédito que se niega por el barrio", c:`<p>Una cooperativa entrena un modelo de crédito sin la variable «grupo poblacional», convencida de que así evita discriminar. Pero incluye el barrio de residencia, que en su ciudad está fuertemente asociado a ese grupo. El resultado es una brecha de aprobación que nadie programó deliberadamente.</p><p class="pregunta"><b>Para pensar:</b> en el laboratorio, active y desactive la variable «barrio» y observe la razón entre las tasas de aprobación. La regla de los cuatro quintos, usada como indicio en el derecho antidiscriminación estadounidense, considera sospechosa una razón inferior a 0,8. ¿Qué acción judicial interpondría en Colombia el solicitante afectado?</p>`},
+quiz:[
+{q:"Una «variable sustituta» (proxy) es:",o:["Una variable que reemplaza a otra prohibida y permite reconstruirla indirectamente","Un abogado suplente","Un dato cifrado","Un error de ortografía"],a:0,e:"El barrio o el código postal pueden reconstruir el origen o la condición social."},
+{q:"La investigación de ProPublica (2016) sobre COMPAS encontró que:",o:["El sistema era perfectamente neutral","Los acusados afroamericanos que no reincidieron tenían casi el doble de probabilidad de ser clasificados como de alto riesgo","El sistema solo se usaba en Europa","No había datos disponibles"],a:1,e:"Es el caso emblemático de sesgo algorítmico en la justicia penal."},
+{q:"En la Sentencia T-067 de 2025, la Corte Constitucional:",o:["Prohibió las aplicaciones públicas","Reconoció la transparencia algorítmica como elemento esencial del acceso a la información pública (caso CoronApp)","Declaró exequible la Ley 2502","Sancionó a un abogado"],a:1,e:"Amparó el acceso al código fuente de CoronApp y ordenó fijar estándares mínimos."},
+{q:"La Circular Externa 002 de 2024 de la SIC exige que el tratamiento de datos en IA supere los criterios de:",o:["Velocidad, costo y tamaño","Idoneidad, necesidad, razonabilidad y proporcionalidad en sentido estricto","Popularidad y novedad","Legalidad tributaria"],a:1,e:"Son los cuatro criterios del juicio de proporcionalidad aplicados al tratamiento de datos."},
+{q:"Una razón de tasas de aprobación de 0,6 entre dos grupos, según la regla de los cuatro quintos, es:",o:["Un indicio de posible impacto discriminatorio","Prueba plena de dolo","Un resultado perfectamente igualitario","Irrelevante"],a:0,e:"Por debajo de 0,8 la regla la trata como indicio de impacto adverso que debe explicarse."}
+]},
+{
+id:9, titulo:"El mapa regulatorio: Unión Europea, Colombia y el mundo", breve:"Reglamento europeo, Ómnibus de 2026, Convenio Marco y normativa colombiana", lab:"Clasifique el riesgo según el Reglamento europeo", min:55,
+pregunta:"¿Quién regula la IA, con qué instrumentos y desde cuándo obligan?",
+objetivos:["Distinguir los modelos regulatorios de la IA.","Comprender la pirámide de riesgos del Reglamento (UE) 2024/1689 y su cronograma tras el Ómnibus de 2026.","Conocer el estado de la regulación colombiana a noviembre de 2026."],
+secciones:[
+{h:"Tres modelos de regulación", c:`<p>Los ordenamientos han respondido a la IA de tres maneras, a saber: primero, la regulación horizontal basada en el riesgo, cuyo ejemplo es la Unión Europea; segundo, los principios y guías no vinculantes, como los de la OCDE y la UNESCO; tercero, la regulación sectorial y jurisprudencial, que aplica normas existentes (datos personales, consumo, responsabilidad) y deja que los jueces resuelvan caso por caso. Colombia, hasta hoy, se ubica principalmente en el segundo y el tercer modelo.</p>`},
+{h:"La pirámide europea", c:`<p>El Reglamento (UE) 2024/1689 entró en vigor el 1 de agosto de 2024 y clasifica los sistemas según su riesgo:</p><ul><li><b>Riesgo inaceptable (prohibido, art. 5):</b> puntuación social, manipulación que cause perjuicios, explotación de vulnerabilidades, reconocimiento de emociones en el trabajo y la educación, extracción masiva de imágenes faciales, predicción delictiva basada solo en perfiles, entre otros.</li><li><b>Alto riesgo (art. 6 y anexo III):</b> biometría, infraestructuras críticas, educación, empleo, servicios esenciales como el crédito, aplicación de la ley, migración y, de especial interés para nosotros, la administración de justicia y los procesos democráticos. Exigen gestión de riesgos, calidad de datos, documentación, supervisión humana y registro.</li><li><b>Riesgo limitado (art. 50):</b> obligaciones de transparencia, como advertir que se conversa con una máquina o etiquetar los contenidos ultrafalsos.</li><li><b>Riesgo mínimo:</b> filtros de correo no deseado o videojuegos; sin obligaciones específicas.</li></ul><p>Aparte, los <b>modelos de IA de uso general</b>, como los grandes modelos de lenguaje, tienen deberes propios desde el 2 de agosto de 2025. Las multas pueden alcanzar 35 millones de euros o el 7 % del volumen de negocios mundial anual por prácticas prohibidas.</p>`},
+{h:"El Ómnibus digital de 2026", c:`<p>El Reglamento (UE) 2026/1744, conocido como Ómnibus digital sobre IA, se publicó en el Diario Oficial el 24 de julio de 2026 y entró en vigor el 27 de julio. Su efecto principal fue aplazar las obligaciones de alto riesgo: los sistemas del anexo III deberán cumplirlas desde el 2 de diciembre de 2027, y los integrados en productos regulados (anexo I), desde el 2 de agosto de 2028. Además, añadió nuevas prácticas prohibidas, como los ultrafalsos sexuales no consentidos, aplicables desde el 2 de diciembre de 2026, y fijó esa misma fecha para que los proveedores de sistemas generativos comercializados antes del 2 de agosto de 2026 cumplan el deber de marcar los contenidos sintéticos.</p>`},
+{h:"El primer tratado internacional", c:`<p>El Convenio Marco del Consejo de Europa sobre inteligencia artificial y derechos humanos, democracia y Estado de derecho (STCE n.º 225) se abrió a la firma el 5 de septiembre de 2024 en Vilna. Es el primer tratado internacional jurídicamente vinculante en la materia y está abierto también a Estados no europeos.</p>`},
+{h:"Colombia: política pública, jurisprudencia y proyectos", c:`<p>Colombia no tiene, a noviembre de 2026, una ley general de IA. Su marco se compone de piezas dispersas, a saber:</p><ul><li><b>Política pública:</b> CONPES 3975 de 2019 y CONPES 4144 del 14 de febrero de 2025 (Política Nacional de IA), con seis ejes: ética y gobernanza; datos e infraestructura; investigación, desarrollo e innovación; talento digital; mitigación de riesgos; y uso y adopción.</li><li><b>Ley:</b> Ley 2502 de 2025, agravante de la falsedad personal cometida con IA, declarada exequible en la Sentencia C-212 de 2026.</li><li><b>Autoridades administrativas:</b> Circular Externa 002 de 2024 de la SIC (datos personales en IA) y Directiva Conjunta 007 de 2025 de la Procuraduría y la Defensoría (transparencia algorítmica).</li><li><b>Rama Judicial:</b> Sentencia T-323 de 2024 y Acuerdo PCSJA24-12243 del 16 de diciembre de 2024, con lineamientos para el uso respetuoso, responsable, seguro y ético de la IA por servidores judiciales.</li><li><b>Jurisprudencia:</b> T-067 de 2025 (transparencia algorítmica) y Auto AC739-2026 de la Corte Suprema (deber de verificación del abogado).</li></ul><p>En el Congreso, el Proyecto de Ley 043 de 2025 Senado, del Gobierno, no alcanzó a convertirse en ley; en julio de 2026 se radicó el Proyecto de Ley 025 de 2026 Cámara, que retoma buena parte de aquel articulado y cuenta con ponencia positiva para primer debate en la Comisión Sexta. Conviene consultar su estado actualizado antes de citarlo.</p>`}
+],
+caso:{t:"¿Un asistente judicial sería de alto riesgo en Europa?", c:`<p>El anexo III del Reglamento europeo considera de alto riesgo los sistemas destinados a asistir a una autoridad judicial en la investigación e interpretación de los hechos y del derecho y en la aplicación de la ley a unos hechos concretos. En cambio, las tareas administrativas puramente accesorias, como anonimizar sentencias o gestionar la correspondencia, no suelen tener esa calificación.</p><p class="pregunta"><b>Para pensar:</b> el «juez virtual» para casos de mínima cuantía, con revisión humana mediante recurso, ¿sería de alto riesgo bajo ese criterio? ¿Qué garantías exigiría usted si Colombia lo adoptara?</p>`},
+quiz:[
+{q:"El Reglamento (UE) 2024/1689 entró en vigor el:",o:["1 de agosto de 2024","2 de agosto de 2026","2 de diciembre de 2027","5 de septiembre de 2024"],a:0,e:"Entró en vigor el 1 de agosto de 2024; su aplicación es escalonada."},
+{q:"Tras el Ómnibus digital (Reglamento 2026/1744), las obligaciones de alto riesgo del anexo III aplican desde el:",o:["2 de febrero de 2025","2 de agosto de 2026","2 de diciembre de 2027","1 de enero de 2030"],a:2,e:"El Ómnibus aplazó el anexo III al 2 de diciembre de 2027 y el anexo I al 2 de agosto de 2028."},
+{q:"La puntuación social de ciudadanos es, en el Reglamento europeo, una práctica de:",o:["Riesgo mínimo","Riesgo limitado","Alto riesgo","Riesgo inaceptable (prohibida)"],a:3,e:"Está entre las prácticas prohibidas del artículo 5."},
+{q:"El CONPES 4144 de 2025 es:",o:["Una ley estatutaria","La Política Nacional de Inteligencia Artificial de Colombia","Una sentencia de la Corte Constitucional","Un reglamento europeo"],a:1,e:"Documento de política pública del 14 de febrero de 2025, con seis ejes estratégicos."},
+{q:"A noviembre de 2026, ¿tiene Colombia una ley general de IA?",o:["Sí, la Ley 2502 de 2025 regula integralmente la IA","No; hay política pública, normas puntuales, jurisprudencia y proyectos en trámite","Sí, el Reglamento europeo rige directamente en Colombia","Sí, la Ley 1581 de 2012"],a:1,e:"La Ley 2502 solo creó un agravante penal; el PL 025 de 2026 Cámara está en trámite."}
+]},
+{
+id:10, titulo:"La IA en el ejercicio del derecho", breve:"Usos, deberes profesionales, método de instrucciones y buenas prácticas", lab:"Constructor de instrucciones para abogados", min:50,
+pregunta:"¿Cómo usar la IA para trabajar mejor sin poner en riesgo al cliente, al proceso ni la propia tarjeta profesional?",
+objetivos:["Identificar usos legítimos de la IA en la práctica jurídica.","Conocer los deberes profesionales comprometidos y los lineamientos de la Rama Judicial.","Aplicar un método para redactar instrucciones (prompts) seguras y eficaces."],
+secciones:[
+{h:"Usos legítimos", c:`<p>La IA puede ser una auxiliar valiosa del abogado en tareas como la investigación preliminar, el resumen de expedientes extensos, la elaboración de borradores, la revisión de contratos, la transcripción de audiencias, la traducción y el análisis de grandes volúmenes de documentos. Hay también ejemplos institucionales: la Corte Constitucional desarrolló PretorIA para apoyar el análisis de las sentencias de tutela que llegan para eventual revisión, y en Argentina el Ministerio Público Fiscal de la Ciudad de Buenos Aires desarrolló Prometea para automatizar documentos de trámite.</p><p>Nótese el verbo común a todos estos usos: <b>apoyar</b>. La herramienta asiste; la decisión y la firma siguen siendo humanas.</p>`},
+{h:"Los deberes que no se delegan", c:`<p>El abogado responde por lo que firma. El artículo 28 de la Ley 1123 de 2007 consagra, entre otros, los deberes de colaborar lealmente en la realización de la justicia y de guardar el secreto profesional; y el Código General del Proceso sanciona la temeridad y la mala fe. El Auto AC739-2026 lo dejó claro: la función de garante de la veracidad de las fuentes es indelegable, provenga el borrador de un pasante o de una máquina.</p><p>Por su parte, los servidores judiciales deben atender la Sentencia T-323 de 2024 y el Acuerdo PCSJA24-12243, que exigen, entre otras cosas, transparencia sobre el uso de la herramienta, protección de los datos y control humano de la decisión.</p>`},
+{h:"Un método para instruir a la máquina", c:`<p>La calidad de la respuesta depende en buena medida de la calidad de la instrucción. Proponemos un método de cinco pasos, fácil de recordar:</p><ul><li><b>Rol:</b> indique desde qué perspectiva debe trabajar («actúe como abogado litigante experto en derecho laboral colombiano»).</li><li><b>Contexto:</b> describa los hechos relevantes, anonimizados, la jurisdicción y la fecha.</li><li><b>Tarea:</b> diga exactamente qué necesita («identifique los problemas jurídicos y proponga la estructura de la demanda»).</li><li><b>Formato:</b> precise cómo quiere el resultado (lista, cuadro, extensión, tono).</li><li><b>Verificación:</b> exija fuentes verificables y que el sistema advierta cuándo no está seguro; luego, verifique usted cada cita.</li></ul>`},
+{h:"El semáforo de la confidencialidad", c:`<p>Antes de pegar cualquier texto en una herramienta de IA, conviene preguntarse por su color:</p><ul><li><b>Verde:</b> información pública, como normas, sentencias publicadas o doctrina.</li><li><b>Amarillo:</b> hechos del caso debidamente anonimizados, sin nombres, cédulas ni datos que permitan identificar a las personas.</li><li><b>Rojo:</b> nombres, números de identificación, historias clínicas, datos de niños, niñas y adolescentes, y estrategia reservada del caso. En herramientas públicas sin garantías contractuales de tratamiento de datos, este material no debe ingresarse.</li></ul>`},
+{h:"Decálogo del abogado aumentado", c:`<ol class="decalogo"><li>Usaré la IA como auxiliar, nunca como sustituto de mi juicio.</li><li>Verificaré cada norma, sentencia y cita en la fuente oficial.</li><li>No ingresaré datos personales ni reservados en herramientas sin garantías.</li><li>Anonimizaré los hechos antes de consultar.</li><li>Informaré al cliente cuando la IA intervenga de forma relevante en su asunto.</li><li>Desconfiaré de la respuesta segura que no cita fuentes.</li><li>Recordaré que lo verosímil no siempre es verdadero.</li><li>Revisaré los sesgos de la respuesta antes de adoptarla.</li><li>Me mantendré actualizado sobre la regulación y la jurisprudencia.</li><li>Firmaré solo lo que entiendo y puedo defender ante un juez.</li></ol>`}
+],
+caso:{t:"Del «pasante perfecto» a la sanción", c:`<p>La IA se presenta a menudo como el pasante perfecto: rápido, incansable y de prosa impecable. Pero un pasante que inventa sentencias no es perfecto, y quien firma sin revisar asume las consecuencias. En el caso del Auto AC739-2026, la Corte Suprema calificó la conducta como temeridad procesal y advirtió que el estándar de diligencia se intensifica cuando se emplean estas herramientas.</p><p class="pregunta"><b>Para pensar:</b> use el constructor de instrucciones de este módulo con un caso suyo, debidamente anonimizado. ¿Qué parte del método le resulta más difícil, y por qué?</p>`},
+quiz:[
+{q:"El verbo que mejor describe el papel legítimo de la IA en la práctica jurídica es:",o:["Decidir","Apoyar","Firmar","Sustituir"],a:1,e:"La herramienta asiste; la decisión y la responsabilidad son humanas."},
+{q:"Según el Auto AC739-2026, la verificación de las fuentes citadas en un escrito es:",o:["Delegable en la herramienta de IA","Una función indelegable del abogado","Opcional si se usa IA de pago","Responsabilidad del juez"],a:1,e:"El profesional es garante de la veracidad de lo que presenta."},
+{q:"En el método R-C-T-F-V, la «V» significa:",o:["Velocidad","Verificación: exigir fuentes y comprobarlas","Vocabulario","Venta"],a:1,e:"Rol, contexto, tarea, formato y verificación."},
+{q:"Según el semáforo de confidencialidad, la historia clínica de un cliente es información:",o:["Verde","Amarilla","Roja","Irrelevante"],a:2,e:"Es un dato sensible; no debe ingresarse en herramientas públicas sin garantías."},
+{q:"La Ley 1123 de 2007 es:",o:["El Código Disciplinario del Abogado","La ley de protección de datos","El Código Penal","La ley de IA de Colombia"],a:0,e:"Su artículo 28 consagra los deberes profesionales del abogado."}
+]}
+];
+
+const GLOS = [
+["Algoritmo","Secuencia finita de instrucciones para resolver un problema. Una receta de cocina o el trámite de un proceso son algoritmos en sentido amplio."],
+["Alucinación","Respuesta falsa generada por un modelo con apariencia de verdad, como una sentencia inexistente con número y ponente."],
+["Aprendizaje automático","Rama de la IA en la que los sistemas aprenden patrones a partir de datos, en lugar de seguir reglas escritas de antemano."],
+["Aprendizaje no supervisado","Aprendizaje con datos sin etiquetas, en el que el sistema descubre agrupaciones por sí mismo."],
+["Aprendizaje por refuerzo","Aprendizaje por ensayo y error, guiado por recompensas y castigos."],
+["Aprendizaje profundo","Aprendizaje automático con redes neuronales de muchas capas ocultas."],
+["Aprendizaje supervisado","Aprendizaje con ejemplos que incluyen la respuesta correcta (etiquetas)."],
+["Atención (mecanismo de)","Técnica que permite al modelo ponderar la importancia de cada palabra del contexto para interpretar las demás. Es la base del Transformer."],
+["Caja negra","Sistema cuyo funcionamiento interno no puede explicarse de modo comprensible, aunque sus resultados sean precisos."],
+["Conjunto difuso","Conjunto cuyos elementos pertenecen a él en grados entre 0 y 1 (Zadeh, 1965)."],
+["Datos de entrenamiento","Ejemplos con los que un modelo aprende. Su calidad determina en gran parte la calidad del modelo."],
+["Descenso del gradiente","Procedimiento que ajusta los parámetros de un modelo en la dirección que más reduce el error, paso a paso."],
+["Exhaustividad","Proporción de casos positivos reales que el sistema logra detectar (en inglés, recall)."],
+["Explicabilidad","Capacidad de un sistema para dar razones comprensibles de sus resultados."],
+["Falso negativo","Error en el que el sistema no detecta un caso que sí era positivo."],
+["Falso positivo","Error en el que el sistema señala como positivo un caso que no lo era."],
+["Función de activación","Función que decide la intensidad de la respuesta de una neurona artificial a partir de la suma ponderada de sus entradas."],
+["Función de pérdida","Medida del error de un modelo; el entrenamiento busca minimizarla."],
+["Función de pertenencia","Curva que asigna a cada valor su grado de pertenencia a un conjunto difuso."],
+["GPU","Unidad de procesamiento gráfico. Diseñada para videojuegos, resultó ideal para el cálculo en paralelo que exige la IA."],
+["IA de uso general","Modelo capaz de realizar una amplia gama de tareas distintas, como los grandes modelos de lenguaje. El Reglamento europeo le fija deberes propios."],
+["IA estrecha","IA diseñada para tareas determinadas. Es toda la IA que se usa hoy."],
+["IA general","Hipotética IA capaz de desempeñarse como un ser humano en cualquier tarea intelectual. No hay consenso sobre su existencia actual."],
+["IA generativa","IA que produce contenidos nuevos: texto, imágenes, audio o video."],
+["Inferencia","Uso de un modelo ya entrenado para producir una salida a partir de una entrada nueva."],
+["Lógica difusa","Lógica polivalente que admite grados de verdad entre 0 y 1."],
+["Modelo de lenguaje grande (LLM)","Red neuronal entrenada con enormes cantidades de texto para predecir el siguiente token."],
+["Parámetro","Valor ajustable de un modelo, aprendido durante el entrenamiento. Los pesos son parámetros."],
+["Peso","Número que expresa la importancia de una entrada en una neurona artificial."],
+["Perceptrón","Modelo de neurona artificial capaz de aprender a clasificar, presentado por Frank Rosenblatt en 1958."],
+["Precisión","Proporción de alertas del sistema que resultaron acertadas."],
+["Prompt (instrucción)","Texto con el que el usuario indica a un modelo generativo qué debe hacer."],
+["RAG","Generación aumentada por recuperación: el modelo consulta documentos fiables antes de responder."],
+["Red neuronal","Conjunto de neuronas artificiales organizadas en capas que aprenden a partir de datos."],
+["Retropropagación","Algoritmo que reparte el error hacia atrás en una red para ajustar sus pesos."],
+["Sesgo algorítmico","Error sistemático que produce resultados injustos o discriminatorios para ciertos grupos."],
+["Sesgo (de una neurona)","Valor de ajuste que se suma a las entradas ponderadas; desplaza el umbral de activación. No confundir con el sesgo algorítmico."],
+["Sistema de alto riesgo","En el Reglamento europeo, sistema que puede afectar seriamente la salud, la seguridad o los derechos fundamentales; por ejemplo, en la administración de justicia."],
+["Sobreajuste","Defecto del modelo que memoriza los datos de entrenamiento y pierde capacidad de generalizar."],
+["Temperatura","Parámetro que regula la aleatoriedad en la generación de texto."],
+["Token","Fragmento de texto (palabra, sílaba o signo) con el que trabaja un modelo de lenguaje."],
+["Transformer","Arquitectura de red neuronal basada en el mecanismo de atención, publicada en 2017. Es la base de los LLM actuales."],
+["Transparencia algorítmica","Principio según el cual el público debe poder comprender cómo los sistemas automatizados procesan datos y toman decisiones (T-067 de 2025)."],
+["Ultrafalso (deepfake)","Contenido de imagen, audio o video generado o manipulado con IA para que parezca auténtico."],
+["Variable sustituta","Variable aparentemente neutral que permite reconstruir indirectamente una característica protegida, como el barrio respecto del origen social."],
+["Vector semántico (embedding)","Representación numérica de una palabra o texto en la que los significados parecidos quedan cerca."],
+["Ventana de contexto","Cantidad de texto que un modelo puede considerar a la vez en una conversación."]
+];
+
+const REFS = [
+["Angwin, J., Larson, J., Mattu, S. y Kirchner, L. (23 de mayo de 2016). <i>Machine bias</i>. ProPublica.","https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing"],
+["Congreso de la República de Colombia. (28 de julio de 2025). <i>Ley 2502 de 2025, por medio de la cual se modifica y establece un agravante al artículo 296 de la Ley 599 del 2000</i>. Diario Oficial n.º 53.198.","https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_2502_2025.htm"],
+["Consejo de Europa. (2024). <i>Convenio Marco sobre inteligencia artificial y derechos humanos, democracia y Estado de derecho</i> (STCE n.º 225).","https://www.coe.int/en/web/artificial-intelligence/the-framework-convention-on-artificial-intelligence"],
+["Consejo Superior de la Judicatura. (16 de diciembre de 2024). <i>Acuerdo PCSJA24-12243, por el cual se adoptan lineamientos para el uso y aprovechamiento respetuoso, responsable, seguro y ético de la inteligencia artificial en la Rama Judicial</i>.","https://www.ramajudicial.gov.co/web/utdi/inteligencia-artificial1"],
+["Corte Constitucional de Colombia. (2 de agosto de 2024). <i>Sentencia T-323 de 2024</i> (M. P. Juan Carlos Cortés González).","https://www.corteconstitucional.gov.co/relatoria/2024/T-323-24.htm"],
+["Corte Constitucional de Colombia. (26 de febrero de 2025). <i>Sentencia T-067 de 2025</i> (M. P. Natalia Ángel Cabo).","https://www.corteconstitucional.gov.co/relatoria/2025/T-067-25.htm"],
+["Corte Constitucional de Colombia. (15 de julio de 2026). <i>Sentencia C-212 de 2026</i> (M. P. Jorge Enrique Ibáñez Najar).","https://www.corteconstitucional.gov.co/relatoria/2026/C-212-26.htm"],
+["Corte Suprema de Justicia, Sala de Casación Civil, Agraria y Rural. (13 de febrero de 2026). <i>Auto AC739-2026</i> (M. P. Martha Patricia Guzmán Álvarez; rad. 11001-02-03-000-2025-05324-00).","https://cortesuprema.gov.co/?p=94733"],
+["Departamento Nacional de Planeación. (14 de febrero de 2025). <i>Documento CONPES 4144: Política Nacional de Inteligencia Artificial</i>.","https://colaboracion.dnp.gov.co/CDT/Conpes/Econ%C3%B3micos/4144.pdf"],
+["Cámara de Representantes. (1 de octubre de 2026). Informe de ponencia positiva para primer debate al Proyecto de Ley 025 de 2026 Cámara, por medio de la cual se regula la inteligencia artificial en Colombia. <i>Gaceta del Congreso</i>, 1445.","https://www.redjurista.com/Compilaciones2018/gacetasCongreso/2026/gc_1445_2026.pdf"],
+["<i>Mata v. Avianca, Inc.</i>, No. 22-cv-1461 (PKC) (S.D.N.Y. 22 de junio de 2023) (Opinion and order on sanctions).",""],
+["McCarthy, J., Minsky, M. L., Rochester, N. y Shannon, C. E. (2006). A proposal for the Dartmouth summer research project on artificial intelligence, August 31, 1955. <i>AI Magazine, 27</i>(4), 12-14. (Obra original de 1955)","https://doi.org/10.1609/aimag.v27i4.1904"],
+["McCulloch, W. S. y Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity. <i>Bulletin of Mathematical Biophysics, 5</i>, 115-133.","https://doi.org/10.1007/BF02478259"],
+["OCDE. (2019, revisada en 2024). <i>Recomendación del Consejo sobre inteligencia artificial</i> (OECD/LEGAL/0449).","https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449"],
+["Parlamento Europeo y Consejo de la Unión Europea. (13 de junio de 2024). <i>Reglamento (UE) 2024/1689, por el que se establecen normas armonizadas en materia de inteligencia artificial</i>. Diario Oficial de la Unión Europea, L, 12 de julio de 2024.","https://eur-lex.europa.eu/eli/reg/2024/1689/oj"],
+["Parlamento Europeo y Consejo de la Unión Europea. (8 de julio de 2026). <i>Reglamento (UE) 2026/1744 (Ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689</i>. Diario Oficial de la Unión Europea, 24 de julio de 2026.","https://eur-lex.europa.eu/eli/reg/2026/1744/oj"],
+["Procuraduría General de la Nación y Defensoría del Pueblo. (30 de septiembre de 2025). <i>Directiva Conjunta 007: estándares sobre transparencia algorítmica para los sistemas algorítmicos utilizados por el Estado</i>.","https://and.gov.co/sites/default/files/2025-10/ESTANDARES%20SOBRE%20TRANSPARENCIA%20ALGOR%C3%8DTMICA%20PARA%20LOS%20SISTEMAS%20ALGOR%C3%8DTMICOS%20UTILIZADOS%20POR%20EL%20ESTADO.pdf"],
+["Rosenblatt, F. (1958). The perceptron: A probabilistic model for information storage and organization in the brain. <i>Psychological Review, 65</i>(6), 386-408.","https://doi.org/10.1037/h0042519"],
+["Rumelhart, D. E., Hinton, G. E. y Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature, 323</i>, 533-536.","https://doi.org/10.1038/323533a0"],
+["Superintendencia de Industria y Comercio. (21 de agosto de 2024). <i>Circular Externa 002 de 2024: lineamientos sobre el tratamiento de datos personales en sistemas de inteligencia artificial</i>.","https://sedeelectronica.sic.gov.co/sites/default/files/normativa/Circular%20Externa%20No.%20002%20del%2021%20de%20agosto%20de%202024.pdf"],
+["Turing, A. M. (1950). Computing machinery and intelligence. <i>Mind, 59</i>(236), 433-460.","https://doi.org/10.1093/mind/LIX.236.433"],
+["UNESCO. (2021). <i>Recomendación sobre la ética de la inteligencia artificial</i>. Adoptada el 23 de noviembre de 2021.","https://unesdoc.unesco.org/ark:/48223/pf0000381137_spa"],
+["Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł. y Polosukhin, I. (2017). Attention is all you need. <i>Advances in Neural Information Processing Systems, 30</i>.","https://arxiv.org/abs/1706.03762"],
+["Zadeh, L. A. (1965). Fuzzy sets. <i>Information and Control, 8</i>(3), 338-353.","https://doi.org/10.1016/S0019-9958(65)90241-X"]
+];
+
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const KEY='iusia-curso-v1';
+let st={done:{},seen:{},name:'',exam:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.done)st=Object.assign(st,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const nDone=()=>MODS.filter(m=>st.done[m.id]>=4).length;
+const meter=()=>{const n=nDone();$('#meterBar').style.width=(n*10)+'%';$('#meterTxt').textContent=n+' de 10';};
+const ro=[];
+const clearRO=()=>{while(ro.length)ro.pop().disconnect();};
+const watch=(el,fn)=>{const o=new ResizeObserver(()=>fn());o.observe(el);ro.push(o);fn();};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- Portada ---------- */
+function heroDraw(s){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const L=[4,5,5,1],padL=W<480?92:118,padR=W<480?44:70,padY=34;
+  const xs=L.map((_,i)=>padL+(W-padL-padR)*i/(L.length-1));
+  const nodes=L.map((n,i)=>Array.from({length:n},(_,j)=>({x:xs[i],y:n===1?H/2:padY+(H-padY*2-30)*(j+.5)/n+10})));
+  const labels=['Hechos','Pruebas','Normas','Precedentes'];
+  let e='',sig='';
+  const hot=[[0,1],[1,2],[2,1],[3,3]];
+  for(let i=0;i<L.length-1;i++)for(const a of nodes[i])for(const b of nodes[i+1]){
+    e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#d8b65e" stroke-opacity=".22" stroke-width="1.2"/>`;}
+  const path=[nodes[0][1],nodes[1][2],nodes[2][1],nodes[3][0]];
+  const path2=[nodes[0][3],nodes[1][4],nodes[2][3],nodes[3][0]];
+  const pl=p=>p.map(q=>q.x+','+q.y).join(' ');
+  sig=`<polyline class="sig" points="${pl(path)}" fill="none" stroke="#f3d98a" stroke-width="2.6"/><polyline class="sig s2" points="${pl(path2)}" fill="none" stroke="#f3d98a" stroke-width="2.2"/>`;
+  let n='';
+  nodes.forEach((col,i)=>col.forEach((p,j)=>{
+    if(i===3)return;
+    n+=`<circle cx="${p.x}" cy="${p.y}" r="${i===0?9:8}" fill="#13234a" stroke="#d8b65e" stroke-width="2"/><circle cx="${p.x-2.5}" cy="${p.y-2.5}" r="2.6" fill="#f3d98a" opacity=".8"/>`;
+    if(i===0)n+=`<text x="${p.x-16}" y="${p.y+4}" text-anchor="end" style="fill:#efe3bd;stroke:#13234a;font-size:${W<480?12:14}px">${labels[j]}</text>`;}));
+  const o=nodes[3][0],r=W<480?30:40;
+  const bal=`<g transform="translate(${o.x},${o.y})"><circle r="${r}" fill="#1c3166" stroke="#d8b65e" stroke-width="2.5"/>
+  <g stroke="#f3d98a" stroke-width="2" fill="none" stroke-linecap="round" transform="scale(${r/40})"><path d="M0-22v40M-18-12h36M-18-12l-8 14h16zM18-12l-8 14h16zM-10 18h20"/></g></g>
+  <text x="${o.x}" y="${o.y+r+20}" text-anchor="middle" style="fill:#efe3bd;stroke:#13234a;font-size:14px">Decisión</text>`;
+  const cap=`<text x="${(xs[1]+xs[2])/2}" y="${H-8}" text-anchor="middle" style="fill:#cfc8b5;stroke:#13234a;font-size:13px">Capas ocultas: la ponderación</text>`;
+  s.innerHTML=`<style>.sig{stroke-dasharray:10 16;animation:flow 2.4s linear infinite}.s2{animation-duration:3.1s}@keyframes flow{to{stroke-dashoffset:-104}}</style>${e}${sig}${n}${bal}${cap}`;
+}
+function renderHome(scrollMap){
+  const next=MODS.find(m=>!(st.done[m.id]>=4))||MODS[0];
+  const any=Object.keys(st.seen).length>0;
+  const totalMin=MODS.reduce((a,m)=>a+m.min,0);
+  app.innerHTML=`
+  <section class="hero band"><div class="wrap">
+   <div>
+    <h1>Inteligencia artificial para abogados</h1>
+    <p class="credit">Curso diseñado por el Docente Edier Adolfo Giraldo Jiménez</p>
+    <p class="lead">Todos hablan de inteligencia artificial; pero ¿qué es realmente, cómo aprende una máquina y qué responsabilidades nos impone como juristas? Este curso lo explica paso a paso, con ejemplos del foro y sin fórmulas que intimiden.</p>
+    <div class="btns"><button class="btn" id="startBtn">${nDone()===10?'Repasar el curso':any?'Continuar: módulo '+next.id:'Comenzar el módulo 1'}</button><button class="btn ghost" data-go="modulos">Ver el mapa del curso</button></div>
+    <div class="stats"><div><b>10</b><span>módulos</span></div><div><b>12</b><span>laboratorios interactivos</span></div><div><b>50</b><span>preguntas de autoevaluación</span></div><div><b>${Math.round(totalMin/60)} h</b><span>de estudio, aprox.</span></div></div>
+   </div>
+   <div class="fig" id="heroFig" role="img" aria-label="Red neuronal que conecta hechos, pruebas, normas y precedentes con una decisión representada por una balanza"><svg id="heroSvg"></svg></div>
+  </div></section>
+  <section class="band" id="mapa"><div class="wrap">
+   <h2>Mapa del curso</h2>
+   <p class="small" style="margin-top:-6px">Cada módulo tiene lección, laboratorio, caso jurídico y autoevaluación. Se aprueba con 4 de 5 respuestas correctas; su avance se guarda en este navegador.</p>
+   <div class="grid">${MODS.map(m=>{const sc=st.done[m.id];const tag=sc>=4?`<span class="tag ok">Aprobado · ${sc}/5</span>`:(st.seen[m.id]?`<span class="tag go">En curso</span>`:`<span class="tag">Pendiente</span>`);
+     return `<button class="mcard" data-mod="${m.id}"><span class="num"><span class="seal">${m.id}</span>Módulo ${m.id} · ${m.min} min</span><h3>${m.titulo}</h3><p>${m.breve}</p><span class="foot"><span>Laboratorio: ${m.lab}</span>${tag}</span></button>`;}).join('')}</div>
+  </div></section>
+  <section class="band paper"><div class="wrap">
+   <h2>Cómo estudiar este curso</h2>
+   <div class="steps3">
+    <div><h3>Lea con calma</h3><p>Cada lección parte de una pregunta problema y avanza por distinciones, del concepto al caso. Las etimologías y las analogías jurídicas son puentes, no adornos.</p></div>
+    <div><h3>Experimente</h3><p>Los laboratorios le permiten mover perillas y ver qué pasa: ajustar una recta, fijar un umbral, calentar un modelo de lenguaje o descubrir un sesgo.</p></div>
+    <div><h3>Evalúese y certifique</h3><p>Responda la autoevaluación de cada módulo y, al final, el examen de 20 preguntas. Con 16 aciertos o más obtendrá su constancia de aprobación.</p></div>
+   </div>
+   <p class="small" style="margin-top:18px">La información normativa y jurisprudencial tiene corte al 27 de noviembre de 2026 y fue verificada en fuentes oficiales. Antes de citar en un escrito judicial, consulte siempre la versión vigente en la fuente original.</p>
+  </div></section>`;
+  watch($('#heroFig'),()=>heroDraw($('#heroSvg')));
+  $('#startBtn').onclick=()=>go('m'+next.id);
+  if(scrollMap)setTimeout(()=>$('#mapa').scrollIntoView({behavior:'smooth'}),30);
+}
+
+/* ---------- Quiz ---------- */
+function quizHTML(qs,name){
+  return `<div class="quiz" data-q="${name}">${qs.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${name}-${i}" value="${j}"><span>${o}</span></label>`).join('')}<p class="exp" hidden></p></div>`).join('')}</div>`;
+}
+function grade(root,qs){
+  let ok=0,miss=0;
+  $$('.q',root).forEach((d,i)=>{
+    const sel=$('input:checked',d);const opts=$$('.opt',d);
+    opts.forEach(o=>o.classList.remove('right','wrong'));
+    if(!sel){miss++;return;}
+    const v=+sel.value;opts[qs[i].a].classList.add('right');
+    if(v===qs[i].a)ok++;else opts[v].classList.add('wrong');
+    const e=$('.exp',d);e.hidden=false;e.textContent=(v===qs[i].a?'Correcto. ':'Incorrecto. ')+qs[i].e;
+  });
+  return {ok,miss};
+}
+
+/* ---------- Laboratorios ---------- */
+const LABS={};
+LABS[1]=el=>{
+  const items=[
+   ["Una hoja de cálculo que liquida intereses moratorios con una fórmula fija.",0,"No es IA: ejecuta reglas escritas por una persona (considerando 12 del Reglamento europeo)."],
+   ["El filtro del correo que aprende de los mensajes que usted marca como no deseados.",1,"Es IA: infiere patrones a partir de datos y se adapta con el uso."],
+   ["Un asistente conversacional que redacta el borrador de un contrato de arrendamiento.",1,"Es IA generativa: produce contenidos nuevos a partir de lo que aprendió."],
+   ["Un semáforo que cambia de color con un temporizador fijo.",0,"No es IA: no infiere nada; repite un ciclo programado."],
+   ["Una plataforma que le recomienda películas según lo que usted ha visto.",1,"Es IA: genera recomendaciones a partir de datos de comportamiento."],
+   ["El buscador de palabras exactas (Ctrl+F) en un PDF de jurisprudencia.",0,"No es IA: compara cadenas de caracteres, sin inferir."],
+   ["Un programa que transcribe la grabación de una audiencia a texto.",1,"Es IA: el reconocimiento de voz se entrena con grandes cantidades de audio."],
+   ["Un sistema de reconocimiento facial en el control migratorio de un aeropuerto.",1,"Es IA, y en Europa puede ser de alto riesgo o incluso prohibida según su uso."]
+  ];
+  el.innerHTML=`<p class="sub">Para cada caso, decida si se trata de un sistema de IA según el núcleo funcional de la Sentencia C-212 de 2026 y el Reglamento europeo: datos que entran, inferencia y resultados con algún grado de autonomía.</p><div id="l1"></div><p class="big" id="l1s" style="margin-top:12px"></p>`;
+  const box=$('#l1',el);const ans={};
+  box.innerHTML=items.map((it,i)=>`<div class="q" data-i="${i}"><p class="qt">${i+1}. ${it[0]}</p><div class="row"><button class="chip" data-v="1">Sí es IA</button><button class="chip" data-v="0">No es IA</button></div><div class="fb"></div></div>`).join('');
+  box.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const d=b.closest('.q');const i=+d.dataset.i;const v=+b.dataset.v;ans[i]=v===items[i][1];
+    $$('.chip',d).forEach(c=>c.classList.toggle('sel',c===b));
+    $('.fb',d).innerHTML=`<div class="feedback ${ans[i]?'ok':'bad'}">${ans[i]?'Acertó. ':'No exactamente. '}${items[i][2]}</div>`;
+    const n=Object.keys(ans).length,k=Object.values(ans).filter(Boolean).length;
+    $('#l1s',el).textContent=`${k} de ${n} aciertos`+(n===items.length?(k>=7?' · Excelente criterio':' · Repase la «frontera útil» de la lección'):'');};
+};
+const EVENTS=[
+ ["1943","Warren McCulloch y Walter Pitts publican el primer modelo matemático de la neurona.","sci"],
+ ["1950","Alan Turing propone el juego de la imitación en «Computing Machinery and Intelligence».","sci"],
+ ["1956","Taller de Dartmouth: la IA nace como disciplina.","sci"],
+ ["1958","Frank Rosenblatt presenta el perceptrón.","sci"],
+ ["1965","Lotfi Zadeh publica «Fuzzy Sets», origen de la lógica difusa.","sci"],
+ ["1966","Joseph Weizenbaum crea ELIZA, el primer programa conversacional célebre.","sci"],
+ ["1969","Minsky y Papert muestran los límites del perceptrón simple.","sci"],
+ ["1974-1980","Primer invierno de la IA: caen la confianza y la financiación.","win"],
+ ["1986","Rumelhart, Hinton y Williams difunden la retropropagación.","sci"],
+ ["1987-1993","Segundo invierno, tras el declive de los sistemas expertos.","win"],
+ ["1997","Deep Blue, de IBM, vence a Garri Kaspárov en ajedrez.","sci"],
+ ["2012","La red AlexNet revoluciona el reconocimiento de imágenes.","sci"],
+ ["2016","AlphaGo vence a Lee Sedol en Go.","sci"],
+ ["2017","Se publica la arquitectura Transformer («Attention Is All You Need»).","sci"],
+ ["2019","Principios de la OCDE sobre IA; en Colombia, CONPES 3975.","law"],
+ ["2021","La UNESCO adopta la Recomendación sobre la ética de la IA.","law"],
+ ["2022","ChatGPT se abre al público el 30 de noviembre.","sci"],
+ ["2024","Reglamento (UE) 2024/1689, Convenio Marco del Consejo de Europa, Sentencia T-323 y Nobel de Física y Química ligados a la IA.","law"],
+ ["2025","CONPES 4144, Sentencia T-067, Ley 2502 y Directiva Conjunta 007.","law"],
+ ["2026","Auto AC739 de la Corte Suprema, Sentencia C-212 y Ómnibus digital europeo.","law"]
+];
+LABS[2]=el=>{
+  el.innerHTML=`<div class="legend"><span><i style="background:var(--gold)"></i>Ciencia y técnica</span><span><i style="background:var(--red)"></i>Inviernos de la IA</span><span><i style="background:#3c5aa6"></i>Derecho y política pública</span></div>
+  <div class="tl" id="tl" tabindex="0" aria-label="Línea del tiempo">${EVENTS.map(e=>`<div class="ev ${e[2]}"><b>${e[0]}</b><p>${e[1]}</p></div>`).join('')}</div>
+  <div class="row no-print"><button class="chip" id="tlP" aria-label="Anterior">← Anterior</button><button class="chip" id="tlN" aria-label="Siguiente">Siguiente →</button></div>
+  <h3 style="margin-top:22px">Juego: ordene los hitos</h3><p class="small">Toque los hitos del más antiguo al más reciente.</p><div class="order" id="ord"></div><div id="ordFb"></div><button class="btn" id="ordNew" style="margin-top:10px">Nueva ronda</button>`;
+  const tl=$('#tl',el);const step=()=>tl.querySelector('.ev').offsetWidth+12;
+  $('#tlN',el).onclick=()=>tl.scrollBy({left:step(),behavior:'smooth'});
+  $('#tlP',el).onclick=()=>tl.scrollBy({left:-step(),behavior:'smooth'});
+  tl.onkeydown=e=>{if(e.key==='ArrowRight')tl.scrollBy({left:step()});if(e.key==='ArrowLeft')tl.scrollBy({left:-step()});};
+  const round=()=>{
+    const pool=shuffle(EVENTS.filter(e=>e[0].length===4)).slice(0,5);
+    const sorted=pool.slice().sort((a,b)=>a[0]-b[0]);let k=0,err=0;
+    $('#ord',el).innerHTML=shuffle(pool).map(e=>`<button class="chip" data-y="${e[0]}">${e[1]}</button>`).join('');$('#ordFb',el).innerHTML='';
+    $('#ord',el).onclick=ev=>{const b=ev.target.closest('.chip');if(!b||b.classList.contains('done'))return;
+      if(b.dataset.y===sorted[k][0]){b.classList.add('done');b.innerHTML=`<b>${b.dataset.y}</b> · `+b.innerHTML;k++;
+        if(k===5)$('#ordFb',el).innerHTML=`<div class="feedback ok">¡Completo! Errores: ${err}.</div>`;}
+      else{err++;$('#ordFb',el).innerHTML=`<div class="feedback bad">Ese no es el siguiente. Pista: busque un hito anterior a ${b.dataset.y}.</div>`;}};
+  };
+  $('#ordNew',el).onclick=round;round();
+};
+LABS[3]=el=>{
+  const X=[1,2,2,3,4,5,5,6,7,8,9,10],Y=[4,6,5,8,9,12,10,13,15,17,18,22];
+  let m=.6,b=6,anim=0,hist=[];
+  el.innerHTML=`<p class="sub">Datos ficticios de doce procesos: número de audiencias (eje horizontal) y duración en meses (eje vertical). Mueva las perillas de la recta para que pase lo más cerca posible de los puntos. Las líneas punteadas son los errores.</p>
+  <div class="two"><div>
+   <div class="ctrl"><label for="sm">Pendiente (m): meses por audiencia</label><output id="om"></output><input id="sm" type="range" min="0" max="4" step="0.05"></div>
+   <div class="ctrl"><label for="sb">Intercepto (b): meses de base</label><output id="ob"></output><input id="sb" type="range" min="-6" max="10" step="0.25"></div>
+   <div class="kpis"><div><b id="ecm"></b><span>Error cuadrático medio</span></div><div><b id="pred"></b><span>Predicción con 6 audiencias</span></div></div>
+   <div class="btns"><button class="btn" id="gd">Que la máquina aprenda</button><button class="btn ghost" id="rs">Reiniciar</button></div>
+   <p class="small" id="gdTxt">El botón aplica el descenso del gradiente: 800 pequeños pasos que reducen el error.</p>
+  </div><div class="fig chart" id="f3"><svg id="s3"></svg></div></div>`;
+  const s=$('#s3',el);
+  const ecm=()=>X.reduce((a,x,i)=>a+(Y[i]-(m*x+b))**2,0)/X.length;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const p={l:44,r:14,t:16,b:38};
+    const sx=x=>p.l+(W-p.l-p.r)*x/11,sy=y=>H-p.b-(H-p.t-p.b)*y/26;
+    let g='';for(let y=0;y<=25;y+=5)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/><text x="${p.l-8}" y="${sy(y)+4}" text-anchor="end">${y}</text>`;
+    for(let x=0;x<=10;x+=W<520?5:2)g+=`<text x="${sx(x)}" y="${H-p.b+18}" text-anchor="middle">${x}</text>`;
+    g+=`<text x="${W-p.r}" y="${H-6}" text-anchor="end">audiencias</text><text x="${p.l}" y="${p.t-2}" text-anchor="start">meses</text>`;
+    let r='',d='';X.forEach((x,i)=>{const yh=m*x+b;r+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${sy(Y[i])}" y2="${sy(Math.max(-2,Math.min(28,yh)))}" stroke="var(--red)" stroke-dasharray="3 3" stroke-width="1.5"/>`;d+=`<circle cx="${sx(x)}" cy="${sy(Y[i])}" r="6" fill="var(--navy2,#1c3166)" stroke="#d8b65e" stroke-width="2"/>`;});
+    s.innerHTML=`<defs><clipPath id="c3"><rect x="${p.l}" y="${p.t}" width="${W-p.l-p.r}" height="${H-p.t-p.b}"/></clipPath></defs>${g}<g clip-path="url(#c3)">${r}<line x1="${sx(0)}" y1="${sy(b)}" x2="${sx(11)}" y2="${sy(m*11+b)}" stroke="var(--gold)" stroke-width="3.5"/></g>${d}`;};
+  const sync=()=>{$('#sm',el).value=m;$('#sb',el).value=b;$('#om',el).textContent=fmt(m,2);$('#ob',el).textContent=fmt(b,2);$('#ecm',el).textContent=fmt(ecm(),2);$('#pred',el).textContent=fmt(m*6+b,1)+' meses';draw();};
+  $('#sm',el).oninput=e=>{m=+e.target.value;sync();};$('#sb',el).oninput=e=>{b=+e.target.value;sync();};
+  $('#gd',el).onclick=()=>{cancelAnimationFrame(anim);let it=0;const e0=ecm();const lr=.012;
+    const stepF=()=>{for(let k=0;k<10&&it<800;k++,it++){let gm=0,gb=0;X.forEach((x,i)=>{const r=Y[i]-(m*x+b);gm+=-2*x*r;gb+=-2*r;});m-=lr*gm/X.length;b-=lr*gb/X.length;}
+      m=Math.max(0,Math.min(4,m));b=Math.max(-6,Math.min(10,b));sync();
+      $('#gdTxt',el).textContent=`Paso ${it} de 800 · el error bajó de ${fmt(e0,2)} a ${fmt(ecm(),2)}.`;
+      if(it<800)anim=requestAnimationFrame(stepF);else $('#gdTxt',el).textContent+=` Recta aprendida: duración ≈ ${fmt(m,2)} × audiencias + ${fmt(b,2)}.`;};
+    stepF();};
+  $('#rs',el).onclick=()=>{cancelAnimationFrame(anim);m=.6;b=6;$('#gdTxt',el).textContent='El botón aplica el descenso del gradiente: 800 pequeños pasos que reducen el error.';sync();};
+  watch($('#f3',el),draw);sync();
+};
+LABS[4]=el=>{
+  const F=[92,88,81,77,70,64,58,45],N=[72,61,55,50,43,38,33,29,25,20,15,10];
+  el.innerHTML=`<p class="sub">Un sistema asigna a veinte reclamaciones un puntaje de sospecha de 0 a 100 (datos ficticios). Los rombos rojos son fraudes reales; los círculos azules, reclamaciones honestas. Todo lo que quede a la derecha del umbral se marca como «posible fraude».</p>
+  <div class="ctrl"><label for="su">Umbral de alerta</label><output id="ou"></output><input id="su" type="range" min="0" max="100" step="1" value="60"></div>
+  <div class="fig" id="f4" style="min-height:150px;background:var(--paper);border-radius:12px"><svg id="s4"></svg></div>
+  <div class="two" style="margin-top:14px"><div><table class="cm"><tr><th></th><th>Marcado fraude</th><th>No marcado</th></tr><tr><th>Fraude real</th><td id="vp"></td><td id="fn"></td></tr><tr><th>Honesto</th><td id="fp"></td><td id="vn"></td></tr></table></div>
+  <div><div class="kpis"><div><b id="pr"></b><span>Precisión: alertas acertadas</span></div><div><b id="ex"></b><span>Exhaustividad: fraudes detectados</span></div></div><div id="int"></div></div></div>`;
+  const s=$('#s4',el);let u=60;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=20,r=20,sx=v=>l+(W-l-r)*v/100;
+    let g=`<line x1="${l}" x2="${W-r}" y1="${H-30}" y2="${H-30}" stroke="var(--line)" stroke-width="2"/>`;
+    for(let v=0;v<=100;v+=W<520?25:10)g+=`<text x="${sx(v)}" y="${H-10}" text-anchor="middle">${v}</text>`;
+    g+=`<rect x="${sx(u)}" y="8" width="${W-r-sx(u)}" height="${H-46}" fill="var(--red)" opacity=".08"/><line x1="${sx(u)}" x2="${sx(u)}" y1="6" y2="${H-30}" stroke="var(--red)" stroke-width="2.5"/>`;
+    F.forEach(v=>{const x=sx(v),y=40;g+=`<path d="M${x} ${y-9}l9 9-9 9-9-9z" fill="var(--red)"/>`;});
+    N.forEach(v=>{g+=`<circle cx="${sx(v)}" cy="${H-62}" r="8" fill="#3c5aa6"/>`;});
+    s.innerHTML=g;};
+  const upd=()=>{const vp=F.filter(v=>v>=u).length,fn=F.length-vp,fp=N.filter(v=>v>=u).length,vn=N.length-fp;
+    $('#ou',el).textContent=u;['vp','fn','fp','vn'].forEach((k,i)=>$('#'+k,el).textContent=[vp,fn,fp,vn][i]);
+    const pr=vp+fp?vp/(vp+fp):0,ex=vp/F.length;$('#pr',el).textContent=vp+fp?Math.round(pr*100)+' %':'sin alertas';$('#ex',el).textContent=Math.round(ex*100)+' %';
+    let t;if(fp===0&&fn>0)t=`Ningún honesto fue acusado, pero se escaparon ${fn} fraudes. Es el umbral de Blackstone: preferir que escapen culpables a perjudicar inocentes.`;
+    else if(fn===0&&fp>0)t=`Se detectaron todos los fraudes, a costa de someter a sospecha a ${fp} reclamantes honestos. ¿Cómo se concilia esto con la presunción de buena fe del artículo 83 de la Constitución?`;
+    else if(fn===0&&fp===0)t='Separación perfecta: en la realidad casi nunca ocurre.';
+    else t=`Compromiso: ${fp} honestos marcados y ${fn} fraudes sin detectar. Mover el umbral cambia qué error se tolera más.`;
+    $('#int',el).innerHTML=`<div class="feedback ${fp>fn?'bad':'ok'}">${t}</div>`;draw();};
+  $('#su',el).oninput=e=>{u=+e.target.value;upd();};watch($('#f4',el),draw);upd();
+};
+LABS[5]=el=>{
+  const inp=[["Apariencia de buen derecho",.8],["Peligro en la mora",.6],["Caución ofrecida",.5]];
+  const w=[2.2,1.8,.8];let bias=-2.4;const x=inp.map(i=>i[1]);
+  el.innerHTML=`<p class="sub">Una neurona artificial decide, con fines didácticos, si «decretaría» una medida cautelar. Las entradas valen entre 0 y 1; los pesos indican cuánto importa cada criterio; el sesgo desplaza el umbral. No reproduce ninguna norma: muestra cómo pondera una neurona.</p>
+  <div class="two"><div>
+   <h3>Entradas</h3>${inp.map((t,i)=>`<div class="ctrl"><label for="x${i}">${t[0]}</label><output id="ox${i}"></output><input id="x${i}" type="range" min="0" max="1" step="0.05" value="${x[i]}"></div>`).join('')}
+   <h3 style="margin-top:14px">Pesos y sesgo</h3>${inp.map((t,i)=>`<div class="ctrl"><label for="w${i}">Peso de «${t[0].toLowerCase()}»</label><output id="ow${i}"></output><input id="w${i}" type="range" min="-3" max="3" step="0.1" value="${w[i]}"></div>`).join('')}
+   <div class="ctrl"><label for="bb">Sesgo (umbral)</label><output id="obb"></output><input id="bb" type="range" min="-5" max="2" step="0.1" value="${bias}"></div>
+  </div><div>
+   <div class="fig" id="f5" style="min-height:260px;background:var(--paper);border-radius:12px"><svg id="s5"></svg></div>
+   <p class="big" id="out5" style="margin-top:14px"></p><p id="dec5" style="font-weight:600"></p><p class="small" id="z5"></p>
+  </div></div>`;
+  const s=$('#s5',el);
+  const calc=()=>{const z=x.reduce((a,v,i)=>a+v*w[i],0)+bias;return {z,p:1/(1+Math.exp(-z))};};
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const {p}=calc();const cx=W*.68,cy=H/2,R=Math.min(46,W*.11);
+    let g='';inp.forEach((t,i)=>{const y=H*(i+1)/4,x0=W*.14;const sw=1+Math.abs(w[i])*2.4;
+      g+=`<line x1="${x0}" y1="${y}" x2="${cx-R}" y2="${cy}" stroke="${w[i]>=0?'var(--gold)':'var(--red)'}" stroke-width="${sw}" opacity="${.35+.65*x[i]}"/>`;
+      g+=`<circle cx="${x0}" cy="${y}" r="16" fill="#13234a" stroke="#d8b65e" stroke-width="2"/><text x="${x0}" y="${y+4}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:12px">${fmt(x[i],2)}</text>`;
+      g+=`<text x="${(x0+cx-R)/2}" y="${(y+cy)/2-8}" text-anchor="middle">w=${fmt(w[i],1)}</text>`;});
+    g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${p>=.5?'#2d7a4b':'#13234a'}" stroke="#d8b65e" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:15px;font-weight:700">Σ → σ</text>`;
+    g+=`<line x1="${cx+R}" y1="${cy}" x2="${W-14}" y2="${cy}" stroke="var(--gold)" stroke-width="3"/><text x="${W-14}" y="${cy-10}" text-anchor="end">${Math.round(p*100)} %</text>`;
+    s.innerHTML=g;};
+  const upd=()=>{inp.forEach((t,i)=>{$('#ox'+i,el).textContent=fmt(x[i],2);$('#ow'+i,el).textContent=fmt(w[i],1);});$('#obb',el).textContent=fmt(bias,1);
+    const {z,p}=calc();$('#out5',el).textContent=Math.round(p*100)+' % de activación';
+    $('#dec5',el).innerHTML=p>=.5?'<span style="color:var(--green)">La neurona «decreta» la medida (activación ≥ 50 %).</span>':'<span style="color:var(--red)">La neurona «niega» la medida (activación &lt; 50 %).</span>';
+    $('#z5',el).textContent=`z = ${x.map((v,i)=>fmt(w[i],1)+' × '+fmt(v,2)).join(' + ')} + (${fmt(bias,1)}) = ${fmt(z,2)}; activación σ(z) = 1/(1+e^−z) = ${fmt(p,3)}. Pruebe a poner en 0 el peso del peligro en la mora: ese criterio deja de importar.`;draw();};
+  inp.forEach((t,i)=>{$('#x'+i,el).oninput=e=>{x[i]=+e.target.value;upd();};$('#w'+i,el).oninput=e=>{w[i]=+e.target.value;upd();};});
+  $('#bb',el).oninput=e=>{bias=+e.target.value;upd();};watch($('#f5',el),draw);upd();
+};
+LABS[6]=el=>{
+  const stages=[["Texto","Usted escribe: «El juez declaró». Para el modelo, esto es apenas una cadena de caracteres."],
+   ["Tokens","El texto se divide en fragmentos: [El] [ juez] [ declar] [ó]. La división es ilustrativa; cada modelo usa su propio vocabulario de tokens."],
+   ["Vectores","Cada token se convierte en una lista de cientos o miles de números, por ejemplo [0,12; −0,48; 0,91; …]. En ese espacio, «juez» queda cerca de «magistrado»."],
+   ["Atención","Cada token «mira» a los demás. Al procesar «declaró», el modelo presta mucha atención a «juez», porque quien declara es el juez."],
+   ["Probabilidades","La red calcula una puntuación para cada posible siguiente token y la convierte en probabilidades: «probada», «improcedente», «nula»…"],
+   ["Elección","Se elige un token según esas probabilidades y la temperatura. Luego todo se repite, token por token, hasta terminar la respuesta."]];
+  const C=[["probada",2.9],["improcedente",2.6],["la",2.4],["nula",1.7],["desierto",1.3],["culpable",1.0],["inexequible",.3],["aguacate",-2.5]];
+  let k=0,T=.7;
+  el.innerHTML=`<div class="stepper"><h3>Anatomía de una respuesta</h3><div class="stage" id="stg">${stages.map((s,i)=>`<div>${i+1}. ${s[0]}</div>`).join('')}</div><p id="stTx" class="nota"></p><div class="row"><button class="chip" id="stP">← Paso anterior</button><button class="chip" id="stN">Paso siguiente →</button></div></div>
+  <h3 style="margin-top:26px">Predicción de la siguiente palabra</h3><p class="sub">Frase de entrada: <b>«El juez declaró …»</b>. Las puntuaciones son ilustrativas. Mueva la temperatura y genere varias continuaciones.</p>
+  <div class="ctrl"><label for="tt">Temperatura</label><output id="ot"></output><input id="tt" type="range" min="0.1" max="2" step="0.05" value="0.7"></div>
+  <div class="bars" id="bars"></div>
+  <div class="btns"><button class="btn" id="gen">Generar 10 continuaciones</button></div><div id="genOut"></div>`;
+  const st6=()=>{$$('#stg div',el).forEach((d,i)=>d.classList.toggle('on',i===k));$('#stTx',el).textContent=stages[k][1];};
+  $('#stP',el).onclick=()=>{k=(k+5)%6;st6();};$('#stN',el).onclick=()=>{k=(k+1)%6;st6();};st6();
+  const probs=()=>{const e=C.map(c=>Math.exp(c[1]/T));const z=e.reduce((a,b)=>a+b,0);return e.map(v=>v/z);};
+  const upd=()=>{$('#ot',el).textContent=fmt(T,2);const p=probs();const mx=Math.max(...p);
+    $('#bars',el).innerHTML=C.map((c,i)=>`<div class="bar"><span>${c[0]}</span><span><i class="${c[0]==='inexequible'||c[0]==='aguacate'?'warn':''}" style="width:${(p[i]/mx*100).toFixed(1)}%"></i></span><span>${fmt(p[i]*100,1)} %</span></div>`).join('');};
+  $('#tt',el).oninput=e=>{T=+e.target.value;upd();};
+  $('#gen',el).onclick=()=>{const p=probs();const out=[];for(let n=0;n<10;n++){let r=Math.random(),i=0;while(i<p.length-1&&(r-=p[i])>0)i++;out.push(C[i][0]);}
+    const bad=out.filter(w=>w==='inexequible'||w==='aguacate').length;
+    $('#genOut',el).innerHTML=`<div class="out">${out.map(w=>'El juez declaró '+w+(w==='inexequible'?'  ⚠ verosímil, pero jurídicamente incorrecto':w==='aguacate'?'  ⚠ absurdo':'')).join('\n')}</div><div class="feedback ${bad?'bad':'ok'}">${bad?`Aparecieron ${bad} continuaciones problemáticas. A mayor temperatura, más riesgo: así nacen las alucinaciones.`:'Ninguna continuación problemática en esta tanda. Suba la temperatura y vuelva a generar.'}</div>`;};
+  upd();
+};
+LABS[7]=el=>{
+  let d=6,c=3;
+  el.innerHTML=`<p class="sub">Ejercicio didáctico: la duración de un proceso pertenece, en distintos grados, a tres conjuntos difusos. La complejidad del asunto desplaza las curvas, porque un caso complejo tolera más tiempo. No sustituye el análisis de los cuatro elementos de la Corte Interamericana.</p>
+  <div class="two"><div>
+   <div class="ctrl"><label for="dd">Duración del proceso (años)</label><output id="od"></output><input id="dd" type="range" min="0" max="15" step="0.25" value="${d}"></div>
+   <div class="ctrl"><label for="cc">Complejidad del asunto (0 a 10)</label><output id="oc"></output><input id="cc" type="range" min="0" max="10" step="1" value="${c}"></div>
+   <div class="bars" id="mb"></div><div id="read7"></div>
+  </div><div class="fig chart" id="f7"><svg id="s7"></svg></div></div>`;
+  const s=$('#s7',el);
+  const tr=(x,a,b,cc,dd)=>x<=a||x>=dd?0:x<b?(x-a)/(b-a):x<=cc?1:(dd-x)/(dd-cc);
+  const mu=x=>{const k=1+.12*c;return [x<=2*k?1:x>=4*k?0:(4*k-x)/(2*k),tr(x,2*k,4*k,4*k,6.5*k),x<=4*k?0:x>=6.5*k?1:(x-4*k)/(2.5*k)];};
+  const names=['razonable','dudoso','excesivo'],cols=['var(--green)','var(--gold)','var(--red)'];
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const p={l:40,r:14,t:24,b:40};
+    const sx=x=>p.l+(W-p.l-p.r)*x/15,sy=y=>H-p.b-(H-p.t-p.b)*y;
+    let g='';[0,.5,1].forEach(y=>g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/><text x="${p.l-6}" y="${sy(y)+4}" text-anchor="end">${fmt(y,1)}</text>`);
+    for(let x=0;x<=15;x+=W<520?5:3)g+=`<text x="${sx(x)}" y="${H-p.b+18}" text-anchor="middle">${x}</text>`;
+    g+=`<text x="${W-p.r}" y="${H-6}" text-anchor="end">años</text>`;
+    names.forEach((n,j)=>{let pts=[];for(let x=0;x<=15;x+=.1)pts.push(sx(x)+','+sy(mu(x)[j]));g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${cols[j]}" stroke-width="3"/>`;});
+    const k=1+.12*c;const lab=[[1*k,'razonable'],[4*k,'dudoso'],[Math.min(13.5,8*k),'excesivo']];
+    lab.forEach((l,j)=>{if(l[0]<=15)g+=`<text x="${sx(l[0])}" y="${p.t-6}" text-anchor="middle" style="fill:${cols[j]};font-weight:600">${l[1]}</text>`;});
+    g+=`<line x1="${sx(d)}" x2="${sx(d)}" y1="${p.t}" y2="${H-p.b}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+    mu(d).forEach((v,j)=>{if(v>0)g+=`<circle cx="${sx(d)}" cy="${sy(v)}" r="6" fill="${cols[j]}" stroke="var(--paper)" stroke-width="2"/>`;});
+    s.innerHTML=g;};
+  const upd=()=>{$('#od',el).textContent=fmt(d,2)+' años';$('#oc',el).textContent=c;const m=mu(d);
+    $('#mb',el).innerHTML=m.map((v,j)=>`<div class="bar"><span>${names[j]}</span><span><i style="width:${v*100}%;background:${cols[j]}"></i></span><span>${fmt(v,2)}</span></div>`).join('');
+    const parts=m.map((v,j)=>v>0?`${names[j]} en grado ${fmt(v,2)}`:null).filter(Boolean).join(' y ');
+    $('#read7',el).innerHTML=`<div class="feedback ${m[2]>m[0]?'bad':'ok'}"><b>Lectura difusa:</b> el plazo es ${parts}.<br><b>Lectura clásica</b> (corte nítido en 5 años): ${d<=5?'razonable':'irrazonable'}. Nótese cómo la lógica clásica salta de golpe al cruzar el corte, mientras que la difusa cambia por grados.</div>`;draw();};
+  $('#dd',el).oninput=e=>{d=+e.target.value;upd();};$('#cc',el).oninput=e=>{c=+e.target.value;upd();};watch($('#f7',el),draw);upd();
+};
+LABS[8]=el=>{
+  let seed=20261127;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const mk=(pc)=>Array.from({length:200},()=>{const merit=60+12*((rnd()+rnd()+rnd()+rnd()-2)*1.73);return {merit,central:rnd()<pc};});
+  const A=mk(.8),B=mk(.25);let use=false,wt=7;const TH=62;
+  el.innerHTML=`<p class="sub">Una cooperativa evalúa 200 solicitudes de crédito de cada grupo (datos simulados). El mérito crediticio de ambos grupos se distribuye igual, y el modelo no conoce el grupo de cada persona. Pero el 80 % del grupo A vive en el barrio central, frente al 25 % del grupo B.</p>
+  <label class="chk"><input type="checkbox" id="px"> Incluir el barrio de residencia como variable del modelo</label>
+  <div class="ctrl"><label for="pw">Peso que el modelo da al barrio (puntos)</label><output id="opw"></output><input id="pw" type="range" min="0" max="15" step="1" value="7"></div>
+  <div class="bars" id="b8" style="margin-top:10px"></div><div class="kpis"><div><b id="ratio"></b><span>Razón de aprobación B/A</span></div><div><b id="gap"></b><span>Diferencia en puntos porcentuales</span></div></div><div id="fb8"></div>`;
+  const rate=g=>g.filter(p=>p.merit+(use?(p.central?wt:-wt):0)>=TH).length/g.length;
+  const upd=()=>{$('#opw',el).textContent=wt;$('#pw',el).disabled=!use;const ra=rate(A),rb=rate(B),r=ra?rb/ra:0;
+    $('#b8',el).innerHTML=[['Grupo A',ra],['Grupo B',rb]].map(x=>`<div class="bar"><span>${x[0]}</span><span><i style="width:${x[1]*100}%" class="${x[0]==='Grupo B'&&r<.8?'warn':''}"></i></span><span>${Math.round(x[1]*100)} %</span></div>`).join('');
+    $('#ratio',el).textContent=fmt(r,2);$('#gap',el).textContent=fmt((ra-rb)*100,0)+' pp';
+    $('#fb8',el).innerHTML=r<.8?`<div class="feedback bad">La razón es inferior a 0,8: hay un indicio de impacto discriminatorio según la regla de los cuatro quintos. Nadie programó la discriminación; la introdujo una variable sustituta.</div>`:`<div class="feedback ok">La razón es igual o superior a 0,8. ${use?'Con este peso, el efecto del barrio aún no supera el indicio.':'Sin el barrio, las tasas son parecidas porque el mérito se distribuye igual en ambos grupos.'}</div>`;};
+  $('#px',el).onchange=e=>{use=e.target.checked;upd();};$('#pw',el).oninput=e=>{wt=+e.target.value;upd();};upd();
+};
+LABS[9]=el=>{
+  const tiers={inac:["Riesgo inaceptable: práctica prohibida","#8e2a17"],alto:["Alto riesgo: requisitos estrictos","#b3361f"],lim:["Riesgo limitado: deberes de transparencia","#9a7520"],min:["Riesgo mínimo: sin obligaciones específicas","#2d7a4b"]};
+  const U=[
+   ["Puntuación social de ciudadanos por su conducta, para concederles o negarles servicios.","inac","Artículo 5: práctica prohibida."],
+   ["Software que analiza hojas de vida y preselecciona candidatos para un empleo.","alto","Anexo III, empleo y gestión de trabajadores."],
+   ["Herramienta que asiste a un juez a interpretar los hechos y el derecho y a aplicar la ley a un caso concreto.","alto","Anexo III, administración de justicia y procesos democráticos."],
+   ["Asistente conversacional de atención al público en una notaría.","lim","Artículo 50: debe informarse a las personas que interactúan con un sistema de IA."],
+   ["Filtro de correo no deseado del despacho.","min","Sin obligaciones específicas; puede adherirse a códigos de conducta voluntarios."],
+   ["Sistema que evalúa la solvencia de personas para concederles un crédito.","alto","Anexo III, acceso a servicios privados esenciales (salvo la detección de fraude financiero)."],
+   ["Reconocimiento de las emociones de los empleados durante la jornada laboral.","inac","Artículo 5: prohibido en el trabajo y en la educación, salvo por motivos médicos o de seguridad."],
+   ["Generador de videos ultrafalsos de personajes públicos con fines satíricos.","lim","Artículo 50: debe revelarse que el contenido fue generado o manipulado, con un régimen atenuado para obras evidentemente satíricas o artísticas."],
+   ["Herramienta que anonimiza sentencias antes de publicarlas.","min","Tarea administrativa accesoria; el considerando 61 la excluye del alto riesgo judicial."],
+   ["Sistema que predice si una persona cometerá un delito solo a partir de su perfil o rasgos de personalidad.","inac","Artículo 5: prohibido, salvo que apoye una valoración humana basada en hechos objetivos."],
+   ["Sistema que evalúa a aspirantes y decide su admisión a una universidad.","alto","Anexo III, educación y formación profesional."],
+   ["Videojuego con personajes controlados por IA.","min","Sin obligaciones específicas."]
+  ];
+  el.innerHTML=`<p class="sub">Toque un caso de uso para ver dónde lo ubica el Reglamento (UE) 2024/1689. Primero piense su respuesta.</p>
+  <div class="two"><div class="cards2" id="uc">${U.map((u,i)=>`<button class="uc" data-i="${i}">${u[0]}</button>`).join('')}</div>
+  <div><div class="pyr" id="pyr">${Object.entries(tiers).map(([k,t],i)=>`<div data-t="${k}" style="background:${t[1]};width:${40+i*20}%">${t[0].split(':')[0]}</div>`).join('')}</div><div id="ucFb" class="nota">Seleccione un caso.</div>
+  <h3 style="margin-top:16px">Cronograma de aplicación</h3><div class="dates">
+  <div class="r"><b>1 ago. 2024</b><span>Entrada en vigor del Reglamento.</span></div>
+  <div class="r"><b>2 feb. 2025</b><span>Prácticas prohibidas y alfabetización en IA.</span></div>
+  <div class="r"><b>2 ago. 2025</b><span>Modelos de IA de uso general y gobernanza.</span></div>
+  <div class="r"><b>2 ago. 2026</b><span>Aplicación general del Reglamento.</span></div>
+  <div class="r"><b>2 dic. 2026</b><span>Nuevas prohibiciones del Ómnibus y marcado de contenidos para sistemas comercializados antes del 2 ago. 2026.</span></div>
+  <div class="r"><b>2 dic. 2027</b><span>Alto riesgo del anexo III (aplazado por el Ómnibus).</span></div>
+  <div class="r"><b>2 ago. 2028</b><span>Alto riesgo en productos regulados del anexo I.</span></div></div></div></div>`;
+  $('#uc',el).onclick=e=>{const b=e.target.closest('.uc');if(!b)return;const u=U[+b.dataset.i];$$('.uc',el).forEach(x=>x.classList.toggle('sel',x===b));
+    $$('#pyr div',el).forEach(d=>d.classList.toggle('on',d.dataset.t===u[1]));$('#ucFb',el).innerHTML=`<b>${tiers[u[1]][0]}.</b> ${u[2]}`;};
+};
+LABS[10]=el=>{
+  const def={rol:"Actúe como abogado litigante experto en derecho laboral colombiano.",ctx:"Trabajadora con contrato a término indefinido desde 2019, despedida en octubre de 2026 sin justa causa alegada. Ciudad: Medellín. Los nombres se omiten.",tar:"Identifique los problemas jurídicos, las normas aplicables del Código Sustantivo del Trabajo y la estructura de la demanda ordinaria laboral.",fmt:"Responda en un cuadro con tres columnas (problema, norma, argumento) y luego un esquema de la demanda. Máximo una página.",ver:"Cite solo normas y sentencias que pueda identificar con número y año; indique expresamente cuando no esté seguro. No invente jurisprudencia."};
+  const checks=["He anonimizado nombres, cédulas y datos que identifiquen a las personas.","Indiqué la jurisdicción y la fecha de los hechos.","Pedí fuentes verificables y que advierta su incertidumbre.","Verificaré cada norma y sentencia en la fuente oficial antes de usarla."];
+  el.innerHTML=`<p class="sub">Construya su instrucción con el método R-C-T-F-V. El ejemplo está precargado; reemplácelo por su propio caso, anonimizado.</p>
+  <div class="two"><div>
+   ${[['rol','Rol'],['ctx','Contexto (anonimizado)'],['tar','Tarea'],['fmt','Formato'],['ver','Verificación']].map(f=>`<div class="fld"><label for="p-${f[0]}">${f[1]}</label><textarea id="p-${f[0]}">${esc(def[f[0]])}</textarea></div>`).join('')}
+   ${checks.map((c,i)=>`<label class="chk"><input type="checkbox" id="pc${i}"> ${c}</label>`).join('')}
+  </div><div>
+   <h3>Su instrucción</h3><div class="out" id="pOut"></div>
+   <div class="btns"><button class="btn" id="pCopy">Copiar instrucción</button></div><div id="pMsg"></div>
+   <div class="kpis"><div><b id="pScore"></b><span>Calidad del método</span></div></div><div id="pWarn"></div>
+  </div></div>`;
+  const ids=['rol','ctx','tar','fmt','ver'];
+  const upd=()=>{const v=Object.fromEntries(ids.map(k=>[k,$('#p-'+k,el).value.trim()]));
+    $('#pOut',el).textContent=[v.rol,v.ctx&&('Contexto: '+v.ctx),v.tar&&('Tarea: '+v.tar),v.fmt&&('Formato: '+v.fmt),v.ver&&('Verificación: '+v.ver)].filter(Boolean).join('\n\n');
+    const n=ids.filter(k=>v[k].length>15).length+checks.filter((c,i)=>$('#pc'+i,el).checked).length;$('#pScore',el).textContent=n+' / 9';
+    const all=ids.map(k=>v[k]).join(' ');const w=[];
+    if(/\b\d{6,10}\b/.test(all.replace(/[.\s]/g,m=>m===' '?' ':'')))w.push('Hay una secuencia de 6 a 10 dígitos: podría ser una cédula o un radicado. Anonimícela.');
+    if(/c[ée]dula|C\.\s?C\.|historia cl[ií]nica|diagn[oó]stico|menor de edad/i.test(all))w.push('Aparecen expresiones asociadas a datos sensibles o de identificación. Revise el semáforo de confidencialidad.');
+    if(!/no invente|verific|fuente|no est[ée] seguro/i.test(v.ver))w.push('La verificación no exige fuentes ni advierte la incertidumbre.');
+    $('#pWarn',el).innerHTML=w.length?`<div class="feedback bad">${w.join('<br>')}</div>`:`<div class="feedback ok">No se detectaron alertas evidentes. Aun así, revise usted el texto antes de enviarlo.</div>`;};
+  el.oninput=upd;el.onchange=upd;
+  $('#pCopy',el).onclick=async()=>{try{await navigator.clipboard.writeText($('#pOut',el).textContent);$('#pMsg',el).innerHTML='<p class="small">Instrucción copiada.</p>';}catch(e){$('#pMsg',el).innerHTML='<p class="small">Su navegador no permitió copiar: seleccione el texto y cópielo manualmente.</p>';}};
+  upd();
+};
+
+/* ---------- Vista de módulo ---------- */
+function renderModule(id){
+  const m=MODS.find(x=>x.id===id);st.seen[id]=1;save();
+  const prev=MODS.find(x=>x.id===id-1),next=MODS.find(x=>x.id===id+1);
+  app.innerHTML=`
+  <section class="mhead band"><div class="wrap"><div>
+   <div class="kick"><span class="seal">${m.id}</span>Módulo ${m.id} de 10 · ${m.min} minutos</div>
+   <h1>${m.titulo}</h1><p class="q">${m.pregunta}</p></div>
+   <div><h3>Al terminar, usted podrá:</h3><ul>${m.objetivos.map(o=>`<li>${o}</li>`).join('')}</ul></div></div></section>
+  <section class="band"><div class="wrap layout">
+   <nav class="toc" aria-label="Contenido del módulo">${m.secciones.map((s,i)=>`<button data-to="s${i}">${s.h}</button>`).join('')}<button class="lb" data-to="lab">Laboratorio</button><button class="lb" data-to="caso">Para el abogado</button><button class="lb" data-to="quiz">Autoevaluación</button></nav>
+   <article>
+    ${m.secciones.map((s,i)=>`<section id="s${i}"><h2>${s.h}</h2>${s.c}</section>`).join('')}
+    <div class="panel" id="lab"><h2>Laboratorio · ${m.lab}</h2><div id="labBody"></div></div>
+    <div class="caso" id="caso"><h2>Para el abogado: ${m.caso.t}</h2>${m.caso.c}</div>
+    <section id="quiz"><h2>Autoevaluación</h2><p class="small">Responda las cinco preguntas. Se aprueba con 4 aciertos.${st.done[id]?` Mejor resultado hasta ahora: ${st.done[id]}/5.`:''}</p>${quizHTML(m.quiz,'m'+id)}
+     <div class="btns"><button class="btn" id="qGrade">Calificar</button><button class="btn ghost" id="qReset">Reintentar</button></div><div id="qRes"></div></section>
+    <div class="pager">${prev?`<button class="btn ghost" data-go="m${prev.id}">← Módulo ${prev.id}</button>`:'<span></span>'}${next?`<button class="btn" data-go="m${next.id}">Módulo ${next.id}: ${next.titulo} →</button>`:`<button class="btn" data-go="examen">Ir al examen final →</button>`}</div>
+   </article></div></section>`;
+  LABS[id]($('#labBody'));
+  const qroot=$('.quiz',app);
+  $('#qGrade').onclick=()=>{const {ok,miss}=grade(qroot,m.quiz);
+    if(miss){$('#qRes').innerHTML=`<div class="feedback bad">Le faltan ${miss} pregunta${miss>1?'s':''} por responder.</div>`;return;}
+    st.done[id]=Math.max(st.done[id]||0,ok);save();meter();
+    $('#qRes').innerHTML=`<div class="feedback ${ok>=4?'ok':'bad'}"><b>${ok} de 5.</b> ${ok>=4?'Módulo aprobado. '+(next?'Puede continuar con el módulo '+next.id+'.':'Ya puede presentar el examen final.'):'Repase las explicaciones y vuelva a intentarlo.'}</div>`;};
+  $('#qReset').onclick=()=>{$$('input',qroot).forEach(i=>i.checked=false);$$('.opt',qroot).forEach(o=>o.classList.remove('right','wrong'));$$('.exp',qroot).forEach(e=>e.hidden=true);$('#qRes').innerHTML='';};
+}
+
+/* ---------- Glosario ---------- */
+function renderGlos(){
+  const letters=[...new Set(GLOS.map(g=>g[0][0].toUpperCase()))];
+  app.innerHTML=`<section class="band paper"><div class="wrap"><h1>Glosario</h1><p>${GLOS.length} términos esenciales, definidos en lenguaje sencillo.</p>
+   <input type="search" id="gq" placeholder="Buscar un término o una idea, por ejemplo «error» o «datos»" aria-label="Buscar en el glosario">
+   <div class="letters">${letters.map(l=>`<button class="chip" data-l="${l}">${l}</button>`).join('')}<button class="chip" data-l="">Todos</button></div></div></section>
+   <section class="band glos"><div class="wrap"><dl id="gl"></dl><p id="g0" class="small" hidden>Ningún término coincide con la búsqueda.</p></div></section>`;
+  let q='',l='';
+  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const upd=()=>{const r=GLOS.filter(g=>(!l||g[0][0].toUpperCase()===l)&&(!q||norm(g[0]+' '+g[1]).includes(norm(q))));
+    $('#gl').innerHTML=r.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join('');$('#g0').hidden=r.length>0;
+    $$('.letters .chip').forEach(c=>c.classList.toggle('sel',c.dataset.l===l));};
+  $('#gq').oninput=e=>{q=e.target.value;upd();};
+  $('.letters').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;l=b.dataset.l;upd();};upd();
+}
+
+/* ---------- Examen y certificado ---------- */
+function certHTML(){
+  const d=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+  return `<div class="cert" id="cert"><svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#13234a" stroke="#d8b65e" stroke-width="2"/><path d="M20 9v20M12 14h16M12 14l-4 8h8zM28 14l-4 8h8zM15 30h10" stroke="#d8b65e" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  <h2>Constancia de aprobación</h2><p>Se deja constancia de que</p><p class="name">${esc(st.name)}</p>
+  <p>aprobó el curso interactivo <b>Inteligencia artificial para abogados</b>, compuesto por diez módulos, con un resultado de <b>${st.exam} de 20</b> en el examen final.</p>
+  <p>Expedida el ${d}.</p><p style="margin-top:22px;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600">Edier Adolfo Giraldo Jiménez</p><small>Docente · Diseñador del curso · «El Abogado de los Abogados»</small>
+  <p class="small" style="margin-top:16px">Constancia académica de autoformación; no equivale a un título ni a un certificado institucional.</p></div>
+  <div class="btns no-print" style="justify-content:center"><button class="btn" id="pr">Imprimir o guardar en PDF</button></div><p class="small no-print" id="prMsg" style="text-align:center"></p>`;
+}
+function renderExam(){
+  const n=nDone();
+  app.innerHTML=`<section class="mhead band"><div class="wrap"><div><div class="kick"><span class="seal">✦</span>Evaluación final</div><h1>Examen final</h1><p class="q">Veinte preguntas, dos por módulo, escogidas al azar. Se aprueba con 16 aciertos.</p></div>
+  <div><h3>Su avance</h3><ul><li>Módulos aprobados: ${n} de 10.</li><li>${n<10?'Se recomienda aprobar todos los módulos antes del examen, aunque puede presentarlo ya.':'Está listo para el examen.'}</li>${st.exam>=16?`<li>Ya aprobó el examen con ${st.exam}/20.</li>`:''}</ul></div></div></section>
+  <section class="band"><div class="wrap" style="max-width:900px" id="exBox">
+   <div class="fld"><label for="nm">Nombre completo para la constancia</label><input type="text" id="nm" value="${esc(st.name)}" autocomplete="name"></div>
+   <div class="btns"><button class="btn" id="exGo">Comenzar el examen</button>${st.exam>=16&&st.name?'<button class="btn ghost" id="showCert">Ver mi constancia</button>':''}</div><div id="exMsg"></div>
+  </div></section>`;
+  const sc=$('#showCert');if(sc)sc.onclick=()=>{$('#exBox').innerHTML=certHTML();bindPrint();};
+  $('#exGo').onclick=()=>{const nm=$('#nm').value.trim();if(nm.length<5){$('#exMsg').innerHTML='<div class="feedback bad">Escriba su nombre completo; aparecerá en la constancia.</div>';return;}
+    st.name=nm;save();
+    const qs=MODS.flatMap(m=>shuffle(m.quiz).slice(0,2));
+    $('#exBox').innerHTML=`<h2>Examen final</h2>${quizHTML(qs,'ex')}<div class="btns"><button class="btn" id="exGrade">Calificar examen</button></div><div id="exRes"></div>`;
+    $('#exGrade').onclick=()=>{const {ok,miss}=grade($('.quiz',app),qs);
+      if(miss){$('#exRes').innerHTML=`<div class="feedback bad">Le faltan ${miss} preguntas por responder.</div>`;return;}
+      st.exam=Math.max(st.exam||0,ok);save();
+      if(ok>=16){$('#exRes').innerHTML=`<div class="feedback ok"><b>${ok} de 20. ¡Aprobado!</b></div>`+certHTML();bindPrint();$('#cert').scrollIntoView({behavior:'smooth'});}
+      else $('#exRes').innerHTML=`<div class="feedback bad"><b>${ok} de 20.</b> Necesita 16 aciertos. Revise las explicaciones de cada pregunta y repase los módulos señalados.</div><div class="btns"><button class="btn" data-go="examen">Presentar de nuevo</button></div>`;};
+  };
+}
+function bindPrint(){const b=$('#pr');if(b)b.onclick=()=>{try{window.print();$('#prMsg').textContent='Si no se abrió el cuadro de impresión, abra el curso en una pestaña propia del navegador o tome una captura de pantalla de la constancia.';}catch(e){$('#prMsg').textContent='La impresión no está disponible en esta vista; tome una captura de pantalla de la constancia.';}};}
+
+/* ---------- Referencias ---------- */
+function renderRefs(){
+  const strip=s=>s.replace(/<[^>]+>/g,'');
+  const r=REFS.slice().sort((a,b)=>strip(a[0]).localeCompare(strip(b[0]),'es'));
+  app.innerHTML=`<section class="band paper"><div class="wrap"><h1>Referencias</h1><p>Fuentes normativas, jurisprudenciales y académicas citadas en el curso (APA 7.ª ed.). Consultadas y verificadas el 27 de noviembre de 2026.</p></div></section>
+  <section class="band"><div class="wrap"><ol class="refs">${r.map(x=>`<li>${x[0]}${x[1]?` <a href="${x[1]}" target="_blank" rel="noopener">${x[1]}</a>`:''}</li>`).join('')}</ol></div></section>`;
+}
+
+/* ---------- Navegación ---------- */
+function go(v){
+  clearRO();
+  if(v==='inicio'||v==='modulos')renderHome(v==='modulos');
+  else if(v==='glosario')renderGlos();
+  else if(v==='examen')renderExam();
+  else if(v==='referencias')renderRefs();
+  else if(/^m\d+$/.test(v))renderModule(+v.slice(1));
+  $$('.nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===v||(v[0]==='m'&&/^m\d/.test(v)&&b.dataset.go==='modulos'))));
+  if(v!=='modulos')window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
+  const mc=e.target.closest('[data-mod]');if(mc){go('m'+mc.dataset.mod);return;}
+  const t=e.target.closest('[data-to]');if(t){const d=document.getElementById(t.dataset.to);if(d)d.scrollIntoView({behavior:'smooth'});}
+});
+$('#goHome').onclick=()=>go('inicio');
+meter();go('inicio');
+}
+</script>
+</body></html>
